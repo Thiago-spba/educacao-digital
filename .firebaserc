@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "olloapp-egl2025"
+  },
+  "targets": {
+    "olloapp-egl2025": {
+      "hosting": {
+        "edu": [
+          "edu-olloapp"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

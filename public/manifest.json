@@ -1,0 +1,21 @@
+{
+  "name": "OlloApp Engineering Lab",
+  "short_name": "OlloApp Lab",
+  "description": "Curiosidade que conecta: entenda a lógica por trás da eletrônica e da internet sem complicação.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "./icons/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

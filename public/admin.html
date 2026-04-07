@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+
+<head>
+    <link rel="manifest" href="/manifest.json">
+    <title>Dashboard Admin | Telemetria OlloApp</title>
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=2">
+    <link rel="icon" type="image/x-icon" href="/icons/favicon.ico?v=2">
+    <script src="js/theme.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com/3.4.1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: '#06b6d4',
+                        neon: '#10b981',
+                        darkbg: '#0f172a'
+                    }
+                }
+            }
+        }
+
+        function toggleTheme() {
+            const htmlClasses = document.documentElement.classList;
+            htmlClasses.toggle('dark');
+            const isDark = htmlClasses.contains('dark');
+            localStorage.setItem('admin_theme', isDark ? 'dark' : 'light');
+
+            const icon = document.getElementById('theme-icon');
+            if (isDark) {
+                icon.className = "fas fa-moon";
+            } else {
+                icon.className = "fas fa-sun text-amber-500";
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('admin_theme') === 'light') {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('theme-icon').className = "fas fa-sun text-amber-500";
+            }
+        });
+
+        window.abrirModal = function () {
+            document.getElementById('modal-logs').classList.remove('hidden');
+            document.getElementById('modal-logs').classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        window.fecharModal = function () {
+            document.getElementById('modal-logs').classList.add('hidden');
+            document.getElementById('modal-logs').classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        }
+
+        window.toggleLog = function (id) {
+            const content = document.getElementById('log-content-' + id);
+            const icon = document.getElementById('log-icon-' + id);
+
+            if (content.classList.contains('max-h-0')) {
+                content.classList.remove('max-h-0', 'opacity-0');
+                content.classList.add('max-h-40', 'opacity-100');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('max-h-0', 'opacity-0');
+                content.classList.remove('max-h-40', 'opacity-100');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+    </script>
+    <style>
+        .glow-card {
+            box-shadow: 0 0 15px rgba(224, 109, 64, 0.15);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .glow-card:hover {
+            box-shadow: 0 0 25px rgba(133, 233, 51, 0.25);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-slate-50 dark:bg-darkbg text-slate-900 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-300 overflow-x-hidden">
+
+    <div id="tela-bloqueio" class="fixed inset-0 z-[100] bg-slate-950 flex items-center justify-center p-6">
+        <div
+            class="w-full max-w-md bg-slate-900 border border-slate-800 p-8 rounded-3xl shadow-2xl relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-cyber/10 blur-3xl rounded-full"></div>
+
+            <div class="text-center mb-8 relative">
+                <div
+                    class="w-20 h-20 bg-slate-800 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-slate-700 shadow-inner">
+                    <i class="fas fa-user-shield text-3xl text-cyber"></i>
+                </div>
+                <h1 class="text-2xl font-black text-white uppercase tracking-tighter">Admin Central</h1>
+                <p class="text-slate-500 text-xs font-mono mt-1">SISTEMA DE TELEMETRIA OLLOAPP</p>
+            </div>
+
+            <form id="form-login" class="space-y-5 relative">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1.5 ml-1">E-mail do
+                        Administrador</label>
+                    <input type="email" id="login-email" required placeholder="admin@olloapp.com.br"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-cyber/50 focus:ring-1 focus:ring-cyber/20 transition-all text-white">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1.5 ml-1">Senha de
+                        Acesso</label>
+                    <input type="password" id="login-password" required placeholder="••••••••"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-cyber/50 focus:ring-1 focus:ring-cyber/20 transition-all text-white">
+                </div>
+
+                <button type="submit" id="btn-entrar"
+                    class="w-full bg-cyber hover:bg-cyan-500 text-slate-950 font-black py-3.5 rounded-xl transition-all shadow-lg shadow-cyber/20 flex items-center justify-center gap-2 group">
+                    <span>ACESSAR DASHBOARD</span>
+                    <i class="fas fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
+                </button>
+
+                <div id="msg-erro-login"
+                    class="hidden animate-bounce text-red-500 text-[11px] font-bold text-center mt-4 bg-red-500/10 py-2 rounded-lg border border-red-500/20">
+                    <i class="fas fa-exclamation-triangle mr-1"></i> Acesso negado ou credenciais inválidas.
+                </div>
+            </form>
+
+            <p class="text-center mt-8 text-[10px] text-slate-600 font-mono">ENCRYPTED IDENTITY VERIFICATION</p>
+        </div>
+    </div>
+
+    <div id="painel-principal" class="hidden">
+        <div class="container-custom pt-6 mx-auto px-4 md:px-6 max-w-7xl">
+            <div class="flex justify-between items-center mb-6">
+                <a href="index.html"
+                    class="flex items-center gap-2 text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 transition">
+                    <i class="fas fa-arrow-left text-sm"></i>
+                    <span class="text-sm font-medium">Voltar ao Início</span>
+                </a>
+
+                <div class="hidden md:block">
+                    <span class="text-xs font-mono uppercase tracking-widest text-slate-400">OlloApp Admin Lab</span>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button id="btn-logout"
+                        class="text-xs font-bold text-red-500 hover:text-red-400 transition flex items-center gap-2">
+                        <i class="fas fa-power-off"></i> Sair
+                    </button>
+                    <button onclick="toggleTheme()"
+                        class="theme-toggle w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-amber-400 flex items-center justify-center transition-all">
+                        <i id="theme-icon" class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-slate-200 dark:border-slate-800 mb-8 max-w-7xl mx-auto">
+
+        <main class="container mx-auto px-4 md:px-6 space-y-8 mt-4 max-w-7xl">
+            <div id="alerta-erro"
+                class="hidden bg-red-500/10 border-l-4 border-red-500 text-red-500 dark:text-red-400 p-4 rounded-r-lg shadow-md"
+                role="alert">
+                <p class="font-bold"><i class="fas fa-shield-alt mr-2"></i>Erro de Permissão!</p>
+                <p class="text-sm mt-1">Verifique as regras do Firestore ou se os emuladores estão ativos.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div
+                    class="bg-white dark:bg-slate-800 p-6 rounded-2xl glow-card relative overflow-hidden transition-all duration-300 text-left">
+                    <div class="absolute -right-4 -top-4 text-cyber/10 text-8xl"><i class="fas fa-globe"></i></div>
+                    <p class="text-cyber font-bold text-sm uppercase tracking-wider">Acessos Totais</p>
+                    <h3 id="stat-visitas"
+                        class="text-5xl font-black mt-3 text-slate-800 dark:text-white flex items-center gap-3">
+                        <i class="fas fa-circle-notch fa-spin text-2xl text-cyber"></i>
+                    </h3>
+                    <p class="text-[11px] md:text-xs text-slate-500 mt-2 font-mono italic flex items-center gap-1">
+                        <i class="fas fa-check-circle text-neon"></i> Sincronizado com Firebase Cloud
+                    </p>
+                </div>
+
+                <div
+                    class="bg-white dark:bg-slate-800 p-6 rounded-2xl glow-card relative overflow-hidden transition-all duration-300 text-left">
+                    <div class="absolute -right-4 -top-4 text-neon/10 text-8xl"><i class="fas fa-trophy"></i></div>
+                    <p class="text-neon font-bold text-sm uppercase tracking-wider mb-4">Ranking de Páginas</p>
+                    <div id="ranking-container" class="space-y-4 relative z-10 w-full">
+                        <p class="text-xs text-slate-400 animate-pulse">Processando ranking em tempo real...</p>
+                    </div>
+                </div>
+
+                <div
+                    class="bg-white dark:bg-slate-800 p-6 rounded-2xl glow-card relative overflow-hidden transition-all duration-300 text-left">
+                    <div class="absolute -right-4 -top-4 text-purple-500/10 text-8xl"><i class="fas fa-chart-pie"></i>
+                    </div>
+                    <p class="text-purple-600 dark:text-purple-500 font-bold text-sm uppercase tracking-wider mb-2">
+                        Plataforma</p>
+                    <div class="flex flex-col items-center w-full">
+                        <div class="w-32 h-32 md:w-40 md:h-40 relative">
+                            <canvas id="dispositivoChart"></canvas>
+                        </div>
+                        <div
+                            class="flex justify-between w-full mt-4 text-xs font-mono font-bold bg-slate-100 dark:bg-slate-700/50 p-3 rounded-lg flex-wrap gap-2">
+                            <span id="stat-desktop" class="text-cyber flex items-center gap-1"><i
+                                    class="fas fa-desktop"></i> PC: --</span>
+                            <span id="stat-mobile" class="text-neon flex items-center gap-1"><i
+                                    class="fas fa-mobile-screen"></i> CEL: --</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 rounded-2xl glow-card overflow-hidden w-full text-left">
+                <div
+                    class="p-4 md:p-5 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <h2 class="font-bold text-lg text-slate-800 dark:text-white">
+                        <i class="fas fa-bolt text-amber-500 mr-2"></i>Últimas Interações
+                    </h2>
+                    <button onclick="abrirModal()"
+                        class="text-xs font-bold bg-cyber hover:bg-cyan-600 text-white px-4 py-2.5 rounded shadow-lg transition-all flex items-center gap-2 w-full sm:w-auto justify-center">
+                        <i class="fas fa-table"></i> Ver Tabela Completa
+                    </button>
+                </div>
+                <div class="p-4">
+                    <div id="logs-resumo" class="flex flex-col gap-3"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-logs"
+        class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm items-center justify-center p-2 sm:p-4 text-left">
+        <div
+            class="bg-white dark:bg-slate-800 w-full max-w-5xl h-[90vh] sm:h-[85vh] rounded-2xl shadow-2xl flex flex-col border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div
+                class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/80">
+                <h2 class="font-bold text-lg sm:text-xl text-slate-800 dark:text-white"><i
+                        class="fas fa-list-ul text-cyber mr-2"></i>Registro Geral</h2>
+                <button onclick="fecharModal()"
+                    class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-red-500 hover:text-white transition-all text-2xl">&times;</button>
+            </div>
+            <div class="flex-1 overflow-x-auto overflow-y-auto p-0 sm:p-4">
+                <table class="w-full text-left border-collapse min-w-[500px]">
+                    <thead
+                        class="bg-slate-100 dark:bg-slate-900/80 text-xs font-bold uppercase tracking-wider text-cyber sticky top-0 z-10">
+                        <tr>
+                            <th class="p-4 border-b dark:border-slate-700 whitespace-nowrap">Página Amigável</th>
+                            <th class="p-4 border-b dark:border-slate-700 whitespace-nowrap">Dispositivo</th>
+                            <th class="p-4 border-b dark:border-slate-700 text-right whitespace-nowrap">Data/Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-logs-modal" class="text-sm divide-y divide-slate-100 dark:divide-slate-700">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        // IMPORTANTE: Adicionado signInWithEmailAndPassword para permitir o login
+        import { getAuth, onAuthStateChanged, signOut, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getFirestore, collection, query, orderBy, limit, onSnapshot, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDllOADsJ90lXOkV1k2BHMkeGisnkgLmRc",
+            authDomain: "olloapp-egl2025.firebaseapp.com",
+            projectId: "olloapp-egl2025",
+            storageBucket: "olloapp-egl2025.firebasestorage.app",
+            appId: "1:336979715437:web:a4022f282b2ac4777e2664"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        const ADMIN_UID = "kNK6UF299aacUzAvqtjcyZjINSz2";
+
+        const mapaDeRotas = {
+            "index.html": "🏠 Página Principal",
+            "eletronica.html": "⚡ Módulo Eletrônica",
+            "circuitos.html": "🔌 Laboratório Circuitos",
+            "redes.html": "🌐 Infraestrutura Redes",
+            "l2.html": "📡 Protocolos Camada 2",
+            "podcasts.html": "🎙️ Podcasts",
+            "historia.html": "📜 História"
+        };
+
+        const chartCtx = document.getElementById('dispositivoChart').getContext('2d');
+        const gradientePC = chartCtx.createLinearGradient(0, 0, 0, 200);
+        gradientePC.addColorStop(0, '#06b6d4'); gradientePC.addColorStop(1, '#3b82f6');
+        const gradienteMobile = chartCtx.createLinearGradient(0, 0, 0, 200);
+        gradienteMobile.addColorStop(0, '#f97316'); gradienteMobile.addColorStop(1, '#eab308');
+
+        const dispositivoChart = new Chart(chartCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Desktop', 'Mobile'],
+                datasets: [{
+                    data: [0, 0],
+                    backgroundColor: [gradientePC, gradienteMobile],
+                    hoverBackgroundColor: ['#08cea0', '#fb923c'],
+                    borderWidth: 0,
+                    borderRadius: 10,
+                    spacing: 5,
+                    hoverOffset: 12
+                }]
+            },
+            options: { cutout: '75%', maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        async function monitorar() {
+            const vCol = collection(db, "edu_visitas");
+            try {
+                const snapCount = await getCountFromServer(vCol);
+                document.getElementById('stat-visitas').innerText = snapCount.data().count;
+            } catch (e) { document.getElementById('alerta-erro').classList.remove('hidden'); }
+
+            const q = query(vCol, orderBy("timestamp", "desc"), limit(500));
+            onSnapshot(q, (snap) => {
+                const logs = []; const ranking = {}; let devCount = { mobile: 0, desktop: 0 };
+                const totalFetch = snap.size;
+
+                snap.forEach(doc => {
+                    const d = doc.data(); logs.push(d);
+                    const nome = mapaDeRotas[d.pagina] || d.pagina;
+                    ranking[nome] = (ranking[nome] || 0) + 1;
+                    if (d.dispositivo === 'mobile') devCount.mobile++; else devCount.desktop++;
+                });
+
+                const sorted = Object.entries(ranking).sort((a, b) => b[1] - a[1]).slice(0, 4);
+                document.getElementById('ranking-container').innerHTML = sorted.map(([nome, total]) => {
+                    const porcentagem = totalFetch > 0 ? ((total / totalFetch) * 100).toFixed(1) : 0;
+                    return `
+                    <div class="w-full">
+                        <div class="flex justify-between items-end text-xs font-bold mb-1 w-full">
+                            <span class="truncate pr-2 min-w-0 flex-1">${nome}</span>
+                            <div class="text-right flex-shrink-0">
+                                <span class="text-neon text-sm">${total}</span> 
+                                <span class="text-slate-400 font-normal ml-1">(${porcentagem}%)</span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-cyber to-neon h-full" style="width: ${porcentagem}%"></div>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                dispositivoChart.data.datasets[0].data = [devCount.desktop, devCount.mobile];
+                dispositivoChart.update();
+
+                document.getElementById('stat-desktop').innerHTML = `<i class="fas fa-desktop"></i> PC: ${devCount.desktop}`;
+                document.getElementById('stat-mobile').innerHTML = `<i class="fas fa-mobile-screen"></i> CEL: ${devCount.mobile}`;
+
+                document.getElementById('logs-resumo').innerHTML = logs.slice(0, 5).map((l, index) => {
+                    const nomePag = mapaDeRotas[l.pagina] || l.pagina;
+                    const icone = l.dispositivo === 'mobile' ? 'fa-mobile-screen text-neon' : 'fa-desktop text-cyber';
+                    return `
+                    <div class="bg-slate-100 dark:bg-slate-700/30 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden w-full">
+                        <div class="p-3 md:p-4 cursor-pointer flex justify-between items-center hover:bg-slate-200 dark:hover:bg-slate-600/50 transition-colors" onclick="toggleLog(${index})">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-8 h-8 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center shadow-sm flex-shrink-0"><i class="fas ${icone}"></i></div>
+                                <div class="min-w-0"><p class="text-sm font-bold text-slate-800 dark:text-white truncate">${nomePag}</p></div>
+                            </div>
+                            <i id="log-icon-${index}" class="fas fa-chevron-down text-slate-400 transition-transform duration-300 ml-2"></i>
+                        </div>
+                        <div id="log-content-${index}" class="max-h-0 opacity-0 overflow-hidden transition-all duration-300 bg-white dark:bg-slate-800/50">
+                            <div class="p-3 md:p-4 border-t border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                                <div><p class="text-[10px] text-slate-400 uppercase font-bold">Data</p><p>${l.timestamp?.toDate().toLocaleString()}</p></div>
+                                <div><p class="text-[10px] text-slate-400 uppercase font-bold">Dispositivo</p><p class="uppercase">${l.dispositivo}</p></div>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                document.getElementById('tabela-logs-modal').innerHTML = logs.map(l => `
+                <tr class="hover:bg-slate-100 dark:hover:bg-slate-700/30 transition-colors">
+                    <td class="p-4 font-bold text-slate-800 dark:text-white">${mapaDeRotas[l.pagina] || l.pagina}</td>
+                    <td class="p-4"><span class="px-2 py-1 rounded text-[10px] font-bold ${l.dispositivo === 'mobile' ? 'bg-neon/20 text-neon' : 'bg-cyber/20 text-cyber'} uppercase">${l.dispositivo}</span></td>
+                    <td class="p-4 text-right font-mono text-xs opacity-60">${l.timestamp?.toDate().toLocaleString()}</td>
+                </tr>`).join('');
+            });
+        }
+
+        // =========================================================================
+        // LÓGICA DE LOGIN (IDENTIDADE ADMIN)
+        // =========================================================================
+
+        const formLogin = document.getElementById('form-login');
+        const msgErro = document.getElementById('msg-erro-login');
+
+        formLogin.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+            msgErro.classList.add('hidden');
+
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+            } catch (error) {
+                msgErro.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            signOut(auth).then(() => { window.location.reload(); });
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            const telaBloqueio = document.getElementById('tela-bloqueio');
+            const painelPrincipal = document.getElementById('painel-principal');
+
+            if (user && user.uid === ADMIN_UID) {
+                telaBloqueio.classList.add('hidden');
+                painelPrincipal.classList.remove('hidden');
+                monitorar();
+            } else {
+                telaBloqueio.classList.remove('hidden');
+                painelPrincipal.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+
+</html>
+
+

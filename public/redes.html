@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <script src="js/theme.js"></script>
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OlloApp Lab">
+    <meta name="application-name" content="OlloApp Engineering Lab">
+    <meta name="theme-color" content="#10b981">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <title>Redes de Computadores | OlloApp Engineering Lab</title>
+
+    <script src="https://cdn.tailwindcss.com/3.4.1"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        network: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        html.dark body {
+            background: #0f172a;
+            color: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 28px;
+            transition: all 0.2s;
+        }
+
+        html.dark .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .obstacle-btn {
+            background: white;
+            border-radius: 20px;
+            padding: 1rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 2px solid #e2e8f0;
+            text-align: center;
+        }
+
+        html.dark .obstacle-btn {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        .obstacle-btn.active {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .obstacle-btn:active {
+            transform: scale(0.97);
+        }
+
+        .theme-toggle {
+            width: 44px;
+            height: 44px;
+            border-radius: 40px;
+            background: #f1f5f9;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        html.dark .theme-toggle {
+            background: #334155;
+            color: #fbbf24;
+        }
+
+        .app-footer {
+            margin-top: 3rem;
+            padding: 1.5rem;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        html.dark .app-footer {
+            border-top-color: #1e293b;
+        }
+
+        .container-custom {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .container-custom {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+
+
+
+
+    <link rel="icon" type="image/x-icon" href="icons/favicon.ico">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <script>
+        // Lê a memória do navegador ANTES de renderizar a página
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <div class="container-custom pt-6">
+        <div class="flex justify-between items-center mb-6">
+            <a href="index.html"
+                class="flex items-center gap-2 text-network-600 hover:text-network-700 dark:text-network-400 transition">
+                <i class="fas fa-arrow-left text-sm"></i>
+                <span class="text-sm font-medium">Voltar ao Início</span>
+            </a>
+            <button onclick="toggleTheme()" class="theme-toggle">
+                <i id="theme-icon" class="fas fa-moon"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Título -->
+    <div class="container-custom text-center mb-8">
+        <div class="inline-flex items-center gap-2 bg-network-100 dark:bg-network-900/30 px-4 py-2 rounded-full mb-4">
+            <i class="fas fa-globe text-network-500"></i>
+            <span class="text-xs font-semibold text-network-700 dark:text-network-300">Redes de Computadores</span>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-bold text-slate-800 dark:text-white mb-3">
+            Como o Wi-Fi chega no seu celular?
+        </h1>
+        <p class="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+            Do cabo submarino às ondas de rádio, entenda o caminho dos dados e como melhorar sua conexão.
+        </p>
+    </div>
+
+    <!-- Grid Principal: Simulador + História -->
+    <div class="container-custom">
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+            <!-- Simulador de Sinal -->
+            <div class="glass-card p-5">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fas fa-signal text-network-500 text-xl"></i>
+                    <h2 class="font-bold text-slate-800 dark:text-white">Simulador de Sinal</h2>
+                </div>
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                        <i id="wifi-icon" class="fas fa-wifi text-3xl text-green-500"></i>
+                        <span id="sinal-pct" class="text-2xl font-bold text-slate-800 dark:text-white">100%</span>
+                    </div>
+                    <span id="status-badge"
+                        class="text-xs font-semibold px-3 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">Conexão
+                        Estável</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 mb-4">
+                    <div id="signal-progress" class="bg-green-500 h-2 rounded-full transition-all duration-500"
+                        style="width: 100%"></div>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 text-center">Ative os obstáculos abaixo para ver o
+                    efeito no sinal</p>
+            </div>
+
+            <!-- História + Curiosidade -->
+            <div class="glass-card p-5">
+                <div class="flex items-center gap-2 mb-3">
+                    <i class="fas fa-history text-network-500 text-xl"></i>
+                    <h2 class="font-bold text-slate-800 dark:text-white">A Primeira Mensagem</h2>
+                </div>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                    Em 29 de outubro de 1969, a UCLA tentou enviar a palavra <strong
+                        class="text-network-500">"LOGIN"</strong> para o Stanford Research Institute.
+                    O sistema caiu após enviar apenas <strong>"LO"</strong>. A primeira mensagem da história da internet
+                    foi, acidentalmente, <strong>"LO"</strong>!
+                </p>
+                <div class="bg-network-50 dark:bg-network-900/20 rounded-xl p-3 mt-2">
+                    <p class="text-xs text-slate-600 dark:text-slate-400">
+                        <i class="fas fa-quote-left text-network-400 mr-1"></i>
+                        "A internet é a maior biblioteca que já existiu, mas os livros estão espalhados pelo mundo."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Obstáculos -->
+    <div class="container-custom mb-8">
+        <h2 class="text-xl font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+            <i class="fas fa-hammer text-network-500"></i> O que prejudica seu Wi-Fi?
+        </h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <button onclick="toggleObs(this, 30)" class="obstacle-btn" data-perda="30">
+                <i class="fas fa-border-all text-2xl text-slate-500 mb-2 block"></i>
+                <span class="font-bold text-slate-800 dark:text-white text-sm">Parede</span>
+                <span class="text-xs text-red-500 block">-30%</span>
+            </button>
+            <button onclick="toggleObs(this, 50)" class="obstacle-btn" data-perda="50">
+                <i class="fas fa-clone text-2xl text-slate-500 mb-2 block"></i>
+                <span class="font-bold text-slate-800 dark:text-white text-sm">Espelho/Metal</span>
+                <span class="text-xs text-red-500 block">-50%</span>
+            </button>
+            <button onclick="toggleObs(this, 40)" class="obstacle-btn" data-perda="40">
+                <i class="fas fa-radiation text-2xl text-slate-500 mb-2 block"></i>
+                <span class="font-bold text-slate-800 dark:text-white text-sm">Micro-ondas</span>
+                <span class="text-xs text-red-500 block">-40%</span>
+            </button>
+            <button onclick="toggleObs(this, 20)" class="obstacle-btn" data-perda="20">
+                <i class="fas fa-expand-arrows-alt text-2xl text-slate-500 mb-2 block"></i>
+                <span class="font-bold text-slate-800 dark:text-white text-sm">Longa Distância</span>
+                <span class="text-xs text-red-500 block">-20%</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Dicas para melhorar o Wi-Fi -->
+    <div class="container-custom mb-8">
+        <div class="glass-card p-5">
+            <div class="flex items-center gap-2 mb-4">
+                <i class="fas fa-lightbulb text-yellow-500 text-xl"></i>
+                <h2 class="font-bold text-slate-800 dark:text-white">5 Dicas para turbinar seu Wi-Fi</h2>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="flex gap-3">
+                    <div
+                        class="w-8 h-8 rounded-full bg-network-100 dark:bg-network-900/30 flex items-center justify-center text-network-600 font-bold">
+                        1</div>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 dark:text-white text-sm">Centralize o roteador</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Posicione no centro da casa, longe de
+                            paredes grossas e metais.</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <div
+                        class="w-8 h-8 rounded-full bg-network-100 dark:bg-network-900/30 flex items-center justify-center text-network-600 font-bold">
+                        2</div>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 dark:text-white text-sm">Eleve o roteador</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Quanto mais alto, melhor a propagação do
+                            sinal.</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <div
+                        class="w-8 h-8 rounded-full bg-network-100 dark:bg-network-900/30 flex items-center justify-center text-network-600 font-bold">
+                        3</div>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 dark:text-white text-sm">Use 5GHz para perto, 2.4GHz
+                            para longe</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">5GHz é mais rápido, 2.4GHz atravessa
+                            melhor paredes.</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <div
+                        class="w-8 h-8 rounded-full bg-network-100 dark:bg-network-900/30 flex items-center justify-center text-network-600 font-bold">
+                        4</div>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 dark:text-white text-sm">Troque a senha padrão</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Evite vizinhos usando sua rede sem
+                            permissão.</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <div
+                        class="w-8 h-8 rounded-full bg-network-100 dark:bg-network-900/30 flex items-center justify-center text-network-600 font-bold">
+                        5</div>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 dark:text-white text-sm">Atualize o firmware</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Fabricantes lançam melhorias de segurança
+                            e desempenho.</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <div
+                        class="w-8 h-8 rounded-full bg-network-100 dark:bg-network-900/30 flex items-center justify-center text-network-600 font-bold">
+                        6</div>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 dark:text-white text-sm">Evite espelhos e aquários</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Superfícies refletivas bloqueiam o sinal.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pessoas que contribuíram -->
+    <div class="container-custom mb-8">
+        <h2 class="text-xl font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+            <i class="fas fa-users text-network-500"></i> Pioneiros que conectaram o mundo
+        </h2>
+        <div class="grid md:grid-cols-3 gap-4">
+            <div class="glass-card p-4 text-center">
+                <div
+                    class="w-16 h-16 mx-auto rounded-full bg-network-100 dark:bg-network-900/30 flex items-center justify-center text-3xl mb-3">
+                    🌐</div>
+                <h3 class="font-bold text-slate-800 dark:text-white">Vinton Cerf & Robert Kahn</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">"Pais da Internet"</p>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">Criaram o protocolo TCP/IP, a base da
+                    comunicação na internet.</p>
+            </div>
+            <div class="glass-card p-4 text-center">
+                <div
+                    class="w-16 h-16 mx-auto rounded-full bg-network-100 dark:bg-network-900/30 flex items-center justify-center text-3xl mb-3">
+                    📄</div>
+                <h3 class="font-bold text-slate-800 dark:text-white">Tim Berners-Lee</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Criador da World Wide Web</p>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">Inventou HTML, HTTP e o primeiro navegador,
+                    tornando a internet acessível a todos.</p>
+            </div>
+            <div class="glass-card p-4 text-center">
+                <div
+                    class="w-16 h-16 mx-auto rounded-full bg-network-100 dark:bg-network-900/30 flex items-center justify-center text-3xl mb-3">
+                    📡</div>
+                <h3 class="font-bold text-slate-800 dark:text-white">Hedy Lamarr</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">"Mãe do Wi-Fi"</p>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-2">Atriz e inventora que criou a base do
+                    espectro expandido, usado em Wi-Fi e Bluetooth.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Quiz -->
+    <div class="container-custom text-center mb-8">
+        <a href="quiz.html?modulo=redes"
+            class="inline-flex items-center gap-2 bg-network-500 hover:bg-network-600 text-white px-6 py-3 rounded-xl font-semibold transition shadow-lg shadow-network-500/20">
+            <i class="fas fa-shield-alt"></i>
+            <span>Testar Segurança da Rede</span>
+            <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>OlloApp Engineering Lab • 2026</p>
+        <p class="mt-1">🔒 Navegação segura • Sem coleta de dados pessoais</p>
+    </footer>
+
+    <script>
+        let sinal = 100;
+        let activeObstacles = [];
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        function toggleObs(btn, perda) {
+            btn.classList.toggle('active');
+            const isActive = btn.classList.contains('active');
+
+            if (isActive) {
+                activeObstacles.push(perda);
+            } else {
+                activeObstacles = activeObstacles.filter(p => p !== perda);
+            }
+
+            sinal = 100 - activeObstacles.reduce((sum, p) => sum + p, 0);
+            sinal = Math.max(0, Math.min(100, sinal));
+            atualizarInterface();
+        }
+
+        function atualizarInterface() {
+            const pctText = document.getElementById('sinal-pct');
+            const icon = document.getElementById('wifi-icon');
+            const progress = document.getElementById('signal-progress');
+            const badge = document.getElementById('status-badge');
+
+            pctText.innerText = sinal + "%";
+            progress.style.width = sinal + "%";
+
+            if (sinal > 70) {
+                icon.className = "fas fa-wifi text-3xl text-green-500";
+                progress.className = "bg-green-500 h-2 rounded-full transition-all duration-500";
+                badge.innerText = "Conexão Estável";
+                badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400";
+            } else if (sinal > 30) {
+                icon.className = "fas fa-wifi text-3xl text-yellow-500";
+                progress.className = "bg-yellow-500 h-2 rounded-full transition-all duration-500";
+                badge.innerText = "Sinal Instável";
+                badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400";
+            } else if (sinal > 0) {
+                icon.className = "fas fa-wifi text-3xl text-red-500";
+                progress.className = "bg-red-500 h-2 rounded-full transition-all duration-500";
+                badge.innerText = "Queda de Pacotes";
+                badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400";
+            } else {
+                icon.className = "fas fa-exclamation-triangle text-3xl text-red-600";
+                badge.innerText = "Sem Conexão";
+                badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400";
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            atualizarInterface();
+            if (document.documentElement.classList.contains('dark')) {
+                document.getElementById('theme-icon').className = 'fas fa-sun';
+            }
+        });
+    </script>
+    
+    <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js"); }</script>
+<script type="module" src="./js/tracker.js"></script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }</script>
+</body>
+
+</html>     
+
+
+
+
+
+

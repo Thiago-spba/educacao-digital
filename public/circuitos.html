@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="scroll-smooth">
+
+<head>
+    <script src="js/theme.js"></script>
+    
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OlloApp Lab">
+    <meta name="application-name" content="OlloApp Engineering Lab">
+    <meta name="theme-color" content="#10b981">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <title>Circuitos Elétricos | OlloApp Engineering Lab</title>
+
+    <script src="https://cdn.tailwindcss.com/3.4.1"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        energy: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            200: '#fed7aa',
+                            300: '#fdba74',
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                            800: '#9a3412',
+                            900: '#7c2d12',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'scale-in': 'scaleIn 0.3s ease-out',
+                        'pulse-soft': 'pulseSoft 2s ease-in-out infinite',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.7' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #faf9f6;
+            color: #1c1917;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        html.dark body {
+            background: #0f172a;
+            color: #f1f5f9;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 28px;
+            transition: all 0.3s ease;
+        }
+
+        html.dark .glass-card {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Slider personalizado */
+        input[type="range"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 10px;
+            background: #e7e5e4;
+            outline: none;
+        }
+
+        html.dark input[type="range"] {
+            background: #475569;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f97316;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(249, 115, 22, 0.4);
+            transition: transform 0.1s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.2);
+        }
+
+        /* Barra de progresso do gráfico */
+        .chart-bar {
+            transition: width 0.3s ease-out;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d6d3d1;
+            border-radius: 3px;
+        }
+
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        /* Animação de números */
+        .number-animate {
+            transition: all 0.2s ease;
+        }
+    </style>
+
+    
+    
+
+    <link rel="icon" type="image/x-icon" href="icons/favicon.ico">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <script>
+        // Lê a memória do navegador ANTES de renderizar a página
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+
+<body class="min-h-screen">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 pb-32">
+
+        <!-- Header com voltar e tema -->
+        <div class="flex justify-between items-center mb-6">
+            <a href="index.html"
+                class="flex items-center gap-2 text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 transition">
+                <i class="fas fa-arrow-left text-sm"></i>
+                <span class="text-sm font-medium">Voltar ao Início</span>
+            </a>
+            <button onclick="toggleTheme()"
+                class="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-amber-600 dark:text-amber-400 transition hover:scale-105">
+                <i id="theme-icon" class="fas fa-moon text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Título e descrição -->
+        <div class="text-center mb-8 animate-fade-in">
+            <div class="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-900/30 px-4 py-2 rounded-full mb-4">
+                <i class="fas fa-bolt text-amber-500"></i>
+                <span class="text-xs font-semibold text-amber-700 dark:text-amber-300 uppercase tracking-wide">Circuitos
+                    Elétricos</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-display font-bold text-stone-800 dark:text-stone-100 mb-3">
+                Quanto custa a energia?
+            </h1>
+            <p class="text-stone-600 dark:text-stone-400 max-w-xl mx-auto text-base">
+                Cada aparelho ligado tem um impacto na sua conta de luz.
+                Descubra onde está o maior gasto da sua casa.
+            </p>
+        </div>
+
+        <!-- Card de curiosidade -->
+        <div class="glass-card p-5 mb-6 border-l-4 border-l-amber-500 animate-slide-up">
+            <div class="flex gap-3">
+                <div class="text-2xl">💡</div>
+                <div>
+                    <h3 class="font-bold text-amber-600 dark:text-amber-400 text-sm">Você sabia?</h3>
+                    <p class="text-sm text-stone-600 dark:text-stone-400 mt-1">
+                        O chuveiro elétrico é um dos maiores vilões da conta de luz.
+                        Em 15 minutos de banho, ele pode consumir mais energia que uma geladeira ligada o dia inteiro!
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarifa personalizada -->
+        <div class="glass-card p-5 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <label class="text-sm font-semibold text-stone-700 dark:text-stone-300 flex items-center gap-2">
+                        <i class="fas fa-coins text-amber-500"></i>
+                        Tarifa de energia (R$/kWh)
+                    </label>
+                    <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Valor médio da sua região</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl font-bold text-amber-600 dark:text-amber-400">R$</span>
+                    <input type="number" id="tarifa" value="0.85" step="0.01" min="0.30" max="1.50"
+                        class="w-28 px-3 py-2 text-center text-lg font-bold bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <span class="text-sm text-stone-500">/kWh</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de aparelhos -->
+        <div class="space-y-4 mb-8">
+            <!-- Geladeira -->
+            <div class="glass-card p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">
+                        🧊</div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-stone-800 dark:text-stone-100">Geladeira</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Potência: 150W • Sempre ligada</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-medium text-stone-500 w-12">Horas/dia</span>
+                    <input type="range" id="geladeira-horas" min="0" max="24" step="1" value="12" class="flex-1">
+                    <span id="geladeira-valor"
+                        class="text-sm font-bold text-amber-600 dark:text-amber-400 w-12 text-right">12h</span>
+                </div>
+            </div>
+
+            <!-- Chuveiro -->
+            <div class="glass-card p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">
+                        🚿</div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-stone-800 dark:text-stone-100">Chuveiro Elétrico</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Potência: 5500W • O vilão da conta</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-medium text-stone-500 w-12">Horas/dia</span>
+                    <input type="range" id="chuveiro-horas" min="0" max="3" step="0.5" value="0.5" class="flex-1">
+                    <span id="chuveiro-valor"
+                        class="text-sm font-bold text-amber-600 dark:text-amber-400 w-12 text-right">0.5h</span>
+                </div>
+            </div>
+
+            <!-- Ar-condicionado -->
+            <div class="glass-card p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">
+                        ❄️</div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-stone-800 dark:text-stone-100">Ar-Condicionado</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Potência: 1400W • Uso noturno</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-medium text-stone-500 w-12">Horas/dia</span>
+                    <input type="range" id="ar-horas" min="0" max="12" step="1" value="6" class="flex-1">
+                    <span id="ar-valor"
+                        class="text-sm font-bold text-amber-600 dark:text-amber-400 w-12 text-right">6h</span>
+                </div>
+            </div>
+
+            <!-- TV -->
+            <div class="glass-card p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">
+                        📺</div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-stone-800 dark:text-stone-100">Televisão</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Potência: 100W • Uso diário</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-medium text-stone-500 w-12">Horas/dia</span>
+                    <input type="range" id="tv-horas" min="0" max="12" step="1" value="4" class="flex-1">
+                    <span id="tv-valor"
+                        class="text-sm font-bold text-amber-600 dark:text-amber-400 w-12 text-right">4h</span>
+                </div>
+            </div>
+
+            <!-- Carregador -->
+            <div class="glass-card p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">
+                        🔋</div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-stone-800 dark:text-stone-100">Carregador de Celular</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Potência: 10W • Baixo consumo</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-medium text-stone-500 w-12">Horas/dia</span>
+                    <input type="range" id="carregador-horas" min="0" max="8" step="1" value="3" class="flex-1">
+                    <span id="carregador-valor"
+                        class="text-sm font-bold text-amber-600 dark:text-amber-400 w-12 text-right">3h</span>
+                </div>
+            </div>
+
+            <!-- Lâmpada LED -->
+            <div class="glass-card p-4">
+                <div class="flex items-center gap-3 mb-3">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-xl">
+                        💡</div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-stone-800 dark:text-stone-100">Lâmpada LED (5 unidades)</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Potência: 45W • Iluminação da casa</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-medium text-stone-500 w-12">Horas/dia</span>
+                    <input type="range" id="lampada-horas" min="0" max="12" step="1" value="5" class="flex-1">
+                    <span id="lampada-valor"
+                        class="text-sm font-bold text-amber-600 dark:text-amber-400 w-12 text-right">5h</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resultado Principal -->
+        <div
+            class="glass-card p-6 mb-6 text-center bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30">
+            <p class="text-sm text-stone-500 dark:text-stone-400 mb-2">Consumo Mensal Estimado</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4 sm:gap-8">
+                <div>
+                    <span class="text-3xl font-bold text-stone-700 dark:text-stone-200" id="total-kwh">0</span>
+                    <span class="text-stone-500"> kWh</span>
+                </div>
+                <div>
+                    <span class="text-3xl font-bold text-amber-600 dark:text-amber-400" id="total-custo">R$ 0,00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráfico de barras -->
+        <div class="glass-card p-5 mb-6">
+            <h3 class="font-bold text-stone-800 dark:text-stone-100 mb-4 flex items-center gap-2">
+                <i class="fas fa-chart-simple text-amber-500"></i>
+                Ranking de Consumo (kWh/mês)
+            </h3>
+            <div id="chart-container" class="space-y-3">
+                <!-- Barras serão inseridas via JS -->
+            </div>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-4 text-center">
+                * Consumo mensal = (Potência × Horas/dia × 30) ÷ 1000
+            </p>
+        </div>
+
+        <!-- Explicação da fórmula -->
+        <div class="glass-card p-5">
+            <h3 class="font-bold text-stone-800 dark:text-stone-100 mb-3 flex items-center gap-2">
+                <i class="fas fa-calculator text-amber-500"></i>
+                Como calculamos?
+            </h3>
+            <p class="text-sm text-stone-600 dark:text-stone-400 mb-3">
+                <strong class="text-amber-600">Consumo (kWh)</strong> = (Potência do aparelho × Horas de uso por dia ×
+                30 dias) ÷ 1000
+            </p>
+            <p class="text-sm text-stone-600 dark:text-stone-400">
+                <strong class="text-amber-600">Custo (R$)</strong> = Consumo × Tarifa (R$/kWh)
+            </p>
+            <div class="mt-4 p-3 bg-amber-100/50 dark:bg-amber-900/20 rounded-xl">
+                <p class="text-xs text-stone-600 dark:text-stone-400">
+                    <i class="fas fa-lightbulb text-amber-500 mr-1"></i>
+                    <strong>Curiosidade:</strong> Um chuveiro de 5500W ligado 30 minutos por dia gasta cerca de 82,5 kWh
+                    por mês.
+                    Com tarifa de R$ 0,85, isso representa cerca de R$ 70,00 só no banho!
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer padronizado -->
+        <footer class="mt-10 pt-6 text-center border-t border-stone-200 dark:border-stone-800">
+            <p class="text-xs text-stone-400 dark:text-stone-500">OlloApp Engineering Lab • 2026</p>
+            <p class="text-xs text-stone-400 dark:text-stone-500 mt-1">🔒 Navegação segura • Sem coleta de dados
+                pessoais</p>
+        </footer>
+    </div>
+
+    <script>
+        // Dados dos aparelhos
+        const aparelhos = [
+            { id: 'geladeira', nome: 'Geladeira', potencia: 150, icone: '🧊', cor: '#f97316' },
+            { id: 'chuveiro', nome: 'Chuveiro', potencia: 5500, icone: '🚿', cor: '#f97316' },
+            { id: 'ar', nome: 'Ar-Condicionado', potencia: 1400, icone: '❄️', cor: '#f97316' },
+            { id: 'tv', nome: 'Televisão', potencia: 100, icone: '📺', cor: '#f97316' },
+            { id: 'carregador', nome: 'Carregador', potencia: 10, icone: '🔋', cor: '#f97316' },
+            { id: 'lampada', nome: 'Lâmpadas LED', potencia: 45, icone: '💡', cor: '#f97316' }
+        ];
+
+        // Atualizar todos os cálculos
+        function updateAll() {
+            const tarifa = parseFloat(document.getElementById('tarifa').value) || 0;
+            let totalConsumo = 0;
+            const consumos = [];
+
+            aparelhos.forEach(ap => {
+                const horasInput = document.getElementById(`${ap.id}-horas`);
+                const valorSpan = document.getElementById(`${ap.id}-valor`);
+                let horas = parseFloat(horasInput.value) || 0;
+
+                // Atualizar display de horas
+                valorSpan.textContent = horas + (horas % 1 === 0 ? 'h' : 'h');
+
+                // Calcular consumo mensal em kWh
+                const consumoMensal = (ap.potencia * horas * 30) / 1000;
+                totalConsumo += consumoMensal;
+                consumos.push({ ...ap, consumo: consumoMensal, horas });
+            });
+
+            const custoTotal = totalConsumo * tarifa;
+
+            // Atualizar totais com animação
+            document.getElementById('total-kwh').textContent = totalConsumo.toFixed(1);
+            document.getElementById('total-custo').textContent = `R$ ${custoTotal.toFixed(2)}`;
+
+            // Atualizar gráfico
+            updateChart(consumos);
+        }
+
+        // Gráfico de barras
+        function updateChart(consumos) {
+            const maxConsumo = Math.max(...consumos.map(c => c.consumo), 1);
+            const container = document.getElementById('chart-container');
+
+            // Ordenar por consumo (maior para menor)
+            const sorted = [...consumos].sort((a, b) => b.consumo - a.consumo);
+
+            container.innerHTML = sorted.map(ap => {
+                const percent = (ap.consumo / maxConsumo) * 100;
+                const barWidth = Math.max(percent, 4); // Mínimo 4% para visibilidade
+                return `
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-sm">
+                            <span class="flex items-center gap-2">
+                                <span>${ap.icone}</span>
+                                <span class="text-stone-700 dark:text-stone-300 font-medium">${ap.nome}</span>
+                            </span>
+                            <span class="text-amber-600 dark:text-amber-400 font-bold">${ap.consumo.toFixed(1)} kWh</span>
+                        </div>
+                        <div class="h-8 bg-stone-200 dark:bg-stone-700 rounded-full overflow-hidden">
+                            <div class="chart-bar h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500 flex items-center justify-end px-3 text-xs text-white font-medium"
+                                 style="width: ${barWidth}%; transition: width 0.3s ease-out">
+                                ${ap.consumo > 5 ? `${Math.round(ap.consumo)} kWh` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Configurar listeners
+        function setupListeners() {
+            const sliders = ['geladeira', 'chuveiro', 'ar', 'tv', 'carregador', 'lampada'];
+            sliders.forEach(id => {
+                const input = document.getElementById(`${id}-horas`);
+                if (input) {
+                    input.addEventListener('input', updateAll);
+                }
+            });
+
+            const tarifaInput = document.getElementById('tarifa');
+            if (tarifaInput) {
+                tarifaInput.addEventListener('input', updateAll);
+            }
+
+            updateAll();
+        }
+
+        // Tema claro/escuro
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('circuitos_theme', isDark ? 'dark' : 'light');
+            icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        // Inicializar tema
+        function initTheme() {
+            const savedTheme = localStorage.getItem('circuitos_theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fas fa-sun';
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('theme-icon').className = 'fas fa-moon';
+            }
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            setupListeners();
+        });
+    </script>
+<script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js"); }</script>
+<script type="module" src="./js/tracker.js"></script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }</script>
+</body>
+
+</html>
+
+

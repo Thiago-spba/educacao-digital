@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="scroll-smooth">
+
+<head>
+    <script src="js/theme.js"></script>
+    
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OlloApp Lab">
+    <meta name="application-name" content="OlloApp Engineering Lab">
+    <meta name="theme-color" content="#10b981">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <title>Eletrônica Digital | OlloApp Engineering Lab</title>
+
+    <script src="https://cdn.tailwindcss.com/3.4.1"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        digital: {
+                            50: '#faf5ff',
+                            100: '#f3e8ff',
+                            200: '#e9d5ff',
+                            300: '#d8b4fe',
+                            400: '#c084fc',
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            700: '#7e22ce',
+                            800: '#6b21a5',
+                            900: '#581c87',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'scale-in': 'scaleIn 0.3s ease-out',
+                        'pulse-bit': 'pulseBit 0.2s ease-in-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        pulseBit: {
+                            '0%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.05)' },
+                            '100%': { transform: 'scale(1)' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #faf9f6;
+            color: #1c1917;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        html.dark body {
+            background: #0f172a;
+            color: #f1f5f9;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 28px;
+            transition: all 0.3s ease;
+        }
+
+        html.dark .glass-card {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Botões de bit */
+        .bit-btn {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 16px;
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        html.dark .bit-btn {
+            background: #334155;
+            border-color: #475569;
+            color: #f1f5f9;
+        }
+
+        .bit-btn.active {
+            background: #a855f7;
+            border-color: #c084fc;
+            color: white;
+            box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+        }
+
+        .bit-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d6d3d1;
+            border-radius: 3px;
+        }
+
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+
+    
+    
+
+    <link rel="icon" type="image/x-icon" href="icons/favicon.ico">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <script>
+        // Lê a memória do navegador ANTES de renderizar a página
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+
+<body class="min-h-screen">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 pb-32">
+
+        <!-- Header com voltar e tema -->
+        <div class="flex justify-between items-center mb-6">
+            <a href="index.html"
+                class="flex items-center gap-2 text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300 transition">
+                <i class="fas fa-arrow-left text-sm"></i>
+                <span class="text-sm font-medium">Voltar ao Início</span>
+            </a>
+            <button onclick="toggleTheme()"
+                class="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 transition hover:scale-105">
+                <i id="theme-icon" class="fas fa-moon text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Título e descrição -->
+        <div class="text-center mb-8 animate-fade-in">
+            <div class="inline-flex items-center gap-2 bg-purple-100 dark:bg-purple-900/30 px-4 py-2 rounded-full mb-4">
+                <i class="fas fa-microchip text-purple-500"></i>
+                <span
+                    class="text-xs font-semibold text-purple-700 dark:text-purple-300 uppercase tracking-wide">Eletrônica
+                    Digital</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-display font-bold text-stone-800 dark:text-stone-100 mb-3">
+                Como seu celular entende letras?
+            </h1>
+            <p class="text-stone-600 dark:text-stone-400 max-w-xl mx-auto text-base">
+                Dentro do seu celular, tudo se resume a zeros e uns. Aprenda a traduzir essa linguagem binária.
+            </p>
+        </div>
+
+        <!-- Card de curiosidade -->
+        <div class="glass-card p-5 mb-6 border-l-4 border-l-purple-500 animate-slide-up">
+            <div class="flex gap-3">
+                <div class="text-2xl">🤔</div>
+                <div>
+                    <h3 class="font-bold text-purple-600 dark:text-purple-400 text-sm">Você sabia?</h3>
+                    <p class="text-sm text-stone-600 dark:text-stone-400 mt-1">
+                        Um único byte (8 bits) pode representar 256 combinações diferentes. É o suficiente para
+                        representar
+                        todas as letras maiúsculas, minúsculas, números e símbolos que você usa no celular!
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tradutor Binário Interativo -->
+        <div class="glass-card p-5 mb-6">
+            <h2 class="font-bold text-lg text-stone-800 dark:text-stone-100 mb-4 flex items-center gap-2">
+                <i class="fas fa-toggle-on text-purple-500"></i>
+                Tradutor Binário
+            </h2>
+            <p class="text-sm text-stone-500 dark:text-stone-400 mb-4">
+                Clique nos botões abaixo para criar um número binário de 8 bits. Veja em tempo real o valor decimal e o
+                caractere correspondente.
+            </p>
+
+            <!-- Grid de bits -->
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 mb-6">
+                <div class="bit-btn" data-bit="7" onclick="toggleBit(7)">0</div>
+                <div class="bit-btn" data-bit="6" onclick="toggleBit(6)">0</div>
+                <div class="bit-btn" data-bit="5" onclick="toggleBit(5)">0</div>
+                <div class="bit-btn" data-bit="4" onclick="toggleBit(4)">0</div>
+                <div class="bit-btn" data-bit="3" onclick="toggleBit(3)">0</div>
+                <div class="bit-btn" data-bit="2" onclick="toggleBit(2)">0</div>
+                <div class="bit-btn" data-bit="1" onclick="toggleBit(1)">0</div>
+                <div class="bit-btn" data-bit="0" onclick="toggleBit(0)">0</div>
+            </div>
+
+            <!-- Resultados em tempo real -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                <div class="bg-purple-50 dark:bg-purple-950/30 rounded-2xl p-4 text-center">
+                    <p class="text-xs text-stone-500 dark:text-stone-400 mb-1">Valor Binário</p>
+                    <p id="binary-display"
+                        class="text-xl font-mono font-bold text-purple-600 dark:text-purple-400 tracking-wider">00000000
+                    </p>
+                </div>
+                <div class="bg-purple-50 dark:bg-purple-950/30 rounded-2xl p-4 text-center">
+                    <p class="text-xs text-stone-500 dark:text-stone-400 mb-1">Valor Decimal</p>
+                    <p id="decimal-display" class="text-2xl font-bold text-purple-600 dark:text-purple-400">0</p>
+                </div>
+                <div class="bg-purple-50 dark:bg-purple-950/30 rounded-2xl p-4 text-center">
+                    <p class="text-xs text-stone-500 dark:text-stone-400 mb-1">Caractere ASCII</p>
+                    <p id="char-display" class="text-3xl font-bold text-purple-600 dark:text-purple-400">\0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conversor de Nome para Binário -->
+        <div class="glass-card p-5 mb-6">
+            <h2 class="font-bold text-lg text-stone-800 dark:text-stone-100 mb-4 flex items-center gap-2">
+                <i class="fas fa-font text-purple-500"></i>
+                Escreva seu nome em binário
+            </h2>
+            <p class="text-sm text-stone-500 dark:text-stone-400 mb-4">
+                Digite seu nome (ou qualquer palavra) e veja como ele é traduzido para a linguagem do computador.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                <input type="text" id="nome-input" placeholder="Digite seu nome..." maxlength="20"
+                    class="flex-1 px-4 py-3 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <button onclick="converterNome()"
+                    class="px-6 py-3 bg-purple-500 hover:bg-purple-600 text-white rounded-xl font-semibold transition active:scale-95">
+                    <i class="fas fa-exchange-alt mr-2"></i>Converter
+                </button>
+            </div>
+
+            <div id="resultado-binario" class="p-4 bg-purple-50 dark:bg-purple-950/30 rounded-xl">
+                <p class="text-xs text-stone-500 dark:text-stone-400 mb-2">Resultado em Binário:</p>
+                <p id="binary-result" class="text-sm font-mono text-purple-600 dark:text-purple-400 break-all">
+                    Aguardando conversão...</p>
+            </div>
+        </div>
+
+        <!-- Explicação do Binário -->
+        <div class="glass-card p-5 mb-6">
+            <h3 class="font-bold text-stone-800 dark:text-stone-100 mb-3 flex items-center gap-2">
+                <i class="fas fa-calculator text-purple-500"></i>
+                Como funciona?
+            </h3>
+            <p class="text-sm text-stone-600 dark:text-stone-400 mb-3">
+                O computador usa o <strong class="text-purple-500">sistema binário</strong> (base 2) para representar
+                qualquer informação.
+                Cada dígito (0 ou 1) é chamado de <strong class="text-purple-500">bit</strong>.
+                8 bits formam 1 <strong class="text-purple-500">byte</strong>, que pode representar números de 0 a 255.
+            </p>
+            <p class="text-sm text-stone-600 dark:text-stone-400 mb-3">
+                Cada caractere que você vê na tela (letras, números, emojis) tem um código numérico chamado
+                <strong class="text-purple-500">ASCII</strong> ou <strong class="text-purple-500">Unicode</strong>.
+                Por exemplo, a letra "A" tem o código 65, que em binário é 01000001.
+            </p>
+            <div class="mt-4 p-3 bg-purple-100/50 dark:bg-purple-900/20 rounded-xl">
+                <p class="text-xs text-stone-600 dark:text-stone-400">
+                    <i class="fas fa-lightbulb text-purple-500 mr-1"></i>
+                    <strong>Curiosidade:</strong> O primeiro caractere ASCII é o NUL (00000000) e o último é o DEL
+                    (11111111).
+                    O espaço que você digita entre as palavras é o código 32 (00100000)!
+                </p>
+            </div>
+        </div>
+
+        <!-- Tabela de referência rápida -->
+        <div class="glass-card p-5">
+            <h3 class="font-bold text-stone-800 dark:text-stone-100 mb-3 flex items-center gap-2">
+                <i class="fas fa-table text-purple-500"></i>
+                Tabela de Referência
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                <div class="text-center p-2 bg-stone-100 dark:bg-stone-800 rounded-lg">
+                    <span class="font-mono font-bold">A</span>
+                    <span class="text-xs text-stone-500 block">01000001</span>
+                </div>
+                <div class="text-center p-2 bg-stone-100 dark:bg-stone-800 rounded-lg">
+                    <span class="font-mono font-bold">B</span>
+                    <span class="text-xs text-stone-500 block">01000010</span>
+                </div>
+                <div class="text-center p-2 bg-stone-100 dark:bg-stone-800 rounded-lg">
+                    <span class="font-mono font-bold">C</span>
+                    <span class="text-xs text-stone-500 block">01000011</span>
+                </div>
+                <div class="text-center p-2 bg-stone-100 dark:bg-stone-800 rounded-lg">
+                    <span class="font-mono font-bold">a</span>
+                    <span class="text-xs text-stone-500 block">01100001</span>
+                </div>
+                <div class="text-center p-2 bg-stone-100 dark:bg-stone-800 rounded-lg">
+                    <span class="font-mono font-bold">0</span>
+                    <span class="text-xs text-stone-500 block">00110000</span>
+                </div>
+                <div class="text-center p-2 bg-stone-100 dark:bg-stone-800 rounded-lg">
+                    <span class="font-mono font-bold">1</span>
+                    <span class="text-xs text-stone-500 block">00110001</span>
+                </div>
+                <div class="text-center p-2 bg-stone-100 dark:bg-stone-800 rounded-lg">
+                    <span class="font-mono font-bold">!</span>
+                    <span class="text-xs text-stone-500 block">00100001</span>
+                </div>
+                <div class="text-center p-2 bg-stone-100 dark:bg-stone-800 rounded-lg">
+                    <span class="font-mono font-bold">?</span>
+                    <span class="text-xs text-stone-500 block">00111111</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer padronizado -->
+        <footer class="mt-10 pt-6 text-center border-t border-stone-200 dark:border-stone-800">
+            <p class="text-xs text-stone-400 dark:text-stone-500">OlloApp Engineering Lab • 2026</p>
+            <p class="text-xs text-stone-400 dark:text-stone-500 mt-1">🔒 Navegação segura • Sem coleta de dados
+                pessoais</p>
+        </footer>
+    </div>
+
+    <script>
+        // Estado dos bits (8 bits, do bit7 ao bit0)
+        let bits = [0, 0, 0, 0, 0, 0, 0, 0];
+
+        // Elementos DOM
+        const bitBtns = document.querySelectorAll('.bit-btn');
+        const binaryDisplay = document.getElementById('binary-display');
+        const decimalDisplay = document.getElementById('decimal-display');
+        const charDisplay = document.getElementById('char-display');
+
+        // Atualizar todos os displays baseado nos bits atuais
+        function updateDisplays() {
+            // Calcular valor decimal
+            let decimal = 0;
+            for (let i = 0; i < 8; i++) {
+                decimal += bits[i] * Math.pow(2, 7 - i);
+            }
+
+            // Atualizar display binário
+            const binaryString = bits.join('');
+            binaryDisplay.textContent = binaryString;
+            decimalDisplay.textContent = decimal;
+
+            // Atualizar caractere (se for um código válido)
+            if (decimal >= 32 && decimal <= 126) {
+                charDisplay.textContent = String.fromCharCode(decimal);
+            } else if (decimal === 0) {
+                charDisplay.textContent = 'NUL';
+            } else if (decimal === 10) {
+                charDisplay.textContent = 'LF';
+            } else if (decimal === 13) {
+                charDisplay.textContent = 'CR';
+            } else if (decimal === 32) {
+                charDisplay.textContent = '[espaço]';
+            } else {
+                charDisplay.textContent = decimal;
+            }
+        }
+
+        // Alternar bit em determinada posição
+        function toggleBit(position) {
+            // Posição: 7 = bit mais significativo (esquerda), 0 = menos significativo (direita)
+            const index = 7 - position;
+            bits[index] = bits[index] === 0 ? 1 : 0;
+
+            // Atualizar visual do botão
+            const btn = document.querySelector(`.bit-btn[data-bit="${position}"]`);
+            if (btn) {
+                btn.textContent = bits[index];
+                if (bits[index] === 1) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+                btn.style.animation = 'pulseBit 0.2s ease-in-out';
+                setTimeout(() => {
+                    btn.style.animation = '';
+                }, 200);
+            }
+
+            updateDisplays();
+        }
+
+        // Converter nome para binário
+        function converterNome() {
+            const input = document.getElementById('nome-input');
+            const nome = input.value.trim();
+            const resultadoDiv = document.getElementById('binary-result');
+
+            if (nome === '') {
+                resultadoDiv.textContent = 'Digite um nome ou palavra para converter.';
+                return;
+            }
+
+            let resultado = '';
+            for (let i = 0; i < nome.length; i++) {
+                const charCode = nome.charCodeAt(i);
+                const binario = charCode.toString(2).padStart(8, '0');
+                resultado += `${nome[i]} → ${binario}\n`;
+            }
+
+            resultadoDiv.innerHTML = resultado.replace(/\n/g, '<br>');
+        }
+
+        // Tema claro/escuro
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('eletronica_theme', isDark ? 'dark' : 'light');
+            icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        // Inicializar tema
+        function initTheme() {
+            const savedTheme = localStorage.getItem('eletronica_theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fas fa-sun';
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('theme-icon').className = 'fas fa-moon';
+            }
+        }
+
+        // Inicializar bits (todos 0)
+        function initBits() {
+            bits = [0, 0, 0, 0, 0, 0, 0, 0];
+            for (let i = 0; i < 8; i++) {
+                const btn = document.querySelector(`.bit-btn[data-bit="${7 - i}"]`);
+                if (btn) {
+                    btn.textContent = '0';
+                    btn.classList.remove('active');
+                }
+            }
+            updateDisplays();
+        }
+
+        // Permitir tecla Enter no input
+        document.getElementById('nome-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                converterNome();
+            }
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            initBits();
+        });
+    </script>
+<script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js"); }</script>
+<script type="module" src="./js/tracker.js"></script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }</script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <script src="js/theme.js"></script>
+    
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OlloApp Lab">
+    <meta name="application-name" content="OlloApp Engineering Lab">
+    <meta name="theme-color" content="#10b981">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <title>Quiz | OlloApp Engineering Lab</title>
+
+    <script src="https://cdn.tailwindcss.com/3.4.1"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'shake': 'shake 0.4s ease-in-out',
+                        'bounce-soft': 'bounceSoft 0.5s ease-out',
+                    },
+                    keyframes: {
+                        shake: {
+                            '0%,100%': { transform: 'translateX(0)' },
+                            '25%': { transform: 'translateX(-8px)' },
+                            '75%': { transform: 'translateX(8px)' },
+                        },
+                        bounceSoft: {
+                            '0%,100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        html.dark body {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        .glass-card {
+            background: white;
+            border-radius: 24px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+
+        html.dark .glass-card {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 18px 20px;
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            text-align: left;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        html.dark .option-btn {
+            background: #334155;
+            border-color: #475569;
+            color: #f1f5f9;
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        .option-btn.correct {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: #10b981;
+        }
+
+        html.dark .option-btn.correct {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: #10b981;
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .theme-toggle {
+            width: 44px;
+            height: 44px;
+            border-radius: 40px;
+            border: none;
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s ease;
+        }
+
+        html.dark .theme-toggle {
+            background: #334155;
+            color: #fbbf24;
+        }
+
+        .app-footer {
+            margin-top: 48px;
+            padding: 24px 20px;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        html.dark .app-footer {
+            border-top-color: #1e293b;
+        }
+
+        .container-main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        @media (max-width: 768px) {
+            .container-main {
+                padding: 0 16px;
+            }
+        }
+
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+
+        .subject-badge {
+            transition: all 0.2s ease;
+        }
+
+        .subject-badge.active {
+            background: #10b981;
+            color: white;
+        }
+    </style>
+
+    
+    
+
+    <link rel="icon" type="image/x-icon" href="icons/favicon.ico">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <script>
+        // Lê a memória do navegador ANTES de renderizar a página
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+
+<body>
+    <div class="container-main pt-6 pb-32">
+
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <a href="index.html"
+                class="flex items-center gap-2 text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 transition">
+                <i class="fas fa-arrow-left text-sm"></i>
+                <span class="text-sm font-medium">Voltar ao Início</span>
+            </a>
+            <button onclick="toggleTheme()" class="theme-toggle">
+                <i id="theme-icon" class="fas fa-moon"></i>
+            </button>
+        </div>
+
+        <!-- Título -->
+        <div class="text-center mb-8">
+            <div
+                class="inline-flex items-center gap-2 bg-emerald-100 dark:bg-emerald-900/30 px-4 py-2 rounded-full mb-4">
+                <i class="fas fa-question-circle text-emerald-500"></i>
+                <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Desafio Final</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-800 dark:text-white mb-3">
+                Teste seus conhecimentos
+            </h1>
+            <p class="text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
+                90 perguntas sobre Eletrônica Digital, Circuitos Elétricos e Redes de Computadores.
+                Escolha um tema e comece!
+            </p>
+        </div>
+
+        <!-- Seleção de Disciplina -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <button id="btn-eletronica" onclick="selectSubject('eletronica')"
+                class="subject-badge flex flex-col items-center gap-2 p-4 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-purple-400 transition-all">
+                <div class="text-3xl">🔲</div>
+                <span class="font-bold text-slate-800 dark:text-white">Eletrônica Digital</span>
+                <span class="text-xs text-slate-500">30 questões</span>
+            </button>
+
+            <button id="btn-circuitos" onclick="selectSubject('circuitos')"
+                class="subject-badge flex flex-col items-center gap-2 p-4 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-orange-400 transition-all">
+                <div class="text-3xl">⚡</div>
+                <span class="font-bold text-slate-800 dark:text-white">Circuitos Elétricos</span>
+                <span class="text-xs text-slate-500">30 questões</span>
+            </button>
+
+            <button id="btn-redes" onclick="selectSubject('redes')"
+                class="subject-badge flex flex-col items-center gap-2 p-4 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-blue-400 transition-all">
+                <div class="text-3xl">🌐</div>
+                <span class="font-bold text-slate-800 dark:text-white">Redes de Computadores</span>
+                <span class="text-xs text-slate-500">30 questões</span>
+            </button>
+        </div>
+
+        <!-- Card de Progresso -->
+        <div id="progress-card" class="glass-card p-5 mb-6 hidden">
+            <div class="flex justify-between items-center mb-3">
+                <span id="subject-name" class="font-bold text-slate-800 dark:text-white"></span>
+                <span id="question-counter" class="text-sm text-slate-500">Questão 1/30</span>
+            </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
+                <div id="progress-fill" class="bg-emerald-500 h-2 rounded-full progress-bar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Card da Questão -->
+        <div id="question-card" class="glass-card p-6 mb-6 hidden">
+            <div class="mb-4">
+                <div class="flex items-center gap-2 mb-3">
+                    <div id="difficulty-badge" class="text-xs font-semibold px-3 py-1 rounded-full"></div>
+                    <div id="topic-badge"
+                        class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400">
+                    </div>
+                </div>
+                <h3 id="question-text" class="text-xl font-bold text-slate-800 dark:text-white leading-relaxed"></h3>
+            </div>
+
+            <div id="context-box" class="mb-5 p-4 bg-slate-100 dark:bg-slate-800 rounded-xl border-l-4 hidden"></div>
+
+            <div id="options-container" class="space-y-3 mb-5"></div>
+
+            <div id="explanation-box"
+                class="hidden mb-5 p-4 bg-emerald-50 dark:bg-emerald-950/30 rounded-xl border border-emerald-200 dark:border-emerald-800">
+                <div class="flex gap-3">
+                    <i class="fas fa-lightbulb text-emerald-500 mt-1"></i>
+                    <div>
+                        <h4 class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Explicação</h4>
+                        <p id="explanation-text" class="text-sm text-slate-700 dark:text-slate-300"></p>
+                    </div>
+                </div>
+            </div>
+
+            <button id="next-btn" onclick="nextQuestion()"
+                class="w-full py-4 bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 rounded-xl font-bold transition-all cursor-not-allowed"
+                disabled>
+                Próxima Questão
+            </button>
+        </div>
+
+        <!-- Card de Resultado Final -->
+        <div id="result-card" class="glass-card p-6 text-center hidden">
+            <div class="text-6xl mb-4">🎉</div>
+            <h2 id="result-title" class="text-2xl font-bold text-slate-800 dark:text-white mb-2">Quiz Concluído!</h2>
+            <p id="result-score" class="text-lg text-slate-600 dark:text-slate-400 mb-4">Você acertou 0 de 0 questões
+            </p>
+            <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-3 mb-6">
+                <div id="result-progress" class="bg-emerald-500 h-3 rounded-full" style="width: 0%"></div>
+            </div>
+            <p id="result-message" class="text-sm text-slate-500 dark:text-slate-400 mb-6"></p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="restartQuiz()"
+                    class="flex-1 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-semibold transition">
+                    <i class="fas fa-redo-alt mr-2"></i>Refazer Quiz
+                </button>
+                <button onclick="selectSubject(null)"
+                    class="flex-1 py-3 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl font-semibold transition">
+                    <i class="fas fa-arrow-left mr-2"></i>Escolher Outro Tema
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>OlloApp Engineering Lab • 2026</p>
+            <p class="mt-1">🔒 Navegação segura • Sem coleta de dados pessoais</p>
+        </footer>
+    </div>
+
+    <script>
+        // ==================== QUESTÕES COMPLETAS (30 por disciplina) ====================
+
+        const questoes = {
+            eletronica: {
+                name: "Eletrônica Digital",
+                color: "#a855f7",
+                icon: "🔲",
+                questions: [
+                    // BÁSICO - 10 questões
+                    { text: "O que é um bit?", context: "Unidade fundamental da informação digital.", options: ["Um caractere", "Um dígito binário (0 ou 1)", "Um byte", "Uma porta lógica"], correct: 1, difficulty: "Básico", topic: "Fundamentos", explanation: "Bit vem de 'binary digit' - é a menor unidade de informação, podendo ser 0 ou 1." },
+                    { text: "Quantos bits formam 1 byte?", context: "Relação entre unidades de informação.", options: ["4 bits", "8 bits", "16 bits", "32 bits"], correct: 1, difficulty: "Básico", topic: "Fundamentos", explanation: "1 byte = 8 bits. Um byte pode representar 256 valores diferentes (2⁸)." },
+                    { text: "Qual o valor decimal de 1010₂?", context: "Conversão de binário para decimal.", options: ["8", "10", "12", "16"], correct: 1, difficulty: "Básico", topic: "Sistemas de Numeração", explanation: "1010₂ = 1×8 + 0×4 + 1×2 + 0×1 = 10 decimal." },
+                    { text: "Qual porta lógica produz saída 1 apenas quando ambas entradas são 1?", context: "Portas lógicas básicas.", options: ["OR", "AND", "NOT", "XOR"], correct: 1, difficulty: "Básico", topic: "Portas Lógicas", explanation: "A porta AND só dá saída 1 quando todas as entradas são 1." },
+                    { text: "Qual porta lógica inverte o sinal de entrada?", context: "Portas lógicas básicas.", options: ["AND", "OR", "NOT", "NAND"], correct: 2, difficulty: "Básico", topic: "Portas Lógicas", explanation: "A porta NOT (inversor) inverte o sinal: 0 vira 1 e 1 vira 0." },
+                    { text: "O que é um flip-flop?", context: "Circuitos sequenciais.", options: ["Uma porta lógica", "Um circuito de memória de 1 bit", "Um contador", "Um decodificador"], correct: 1, difficulty: "Básico", topic: "Circuitos Sequenciais", explanation: "Flip-flop é um circuito que armazena 1 bit de informação, usado como memória." },
+                    { text: "Qual sistema de numeração usa dígitos de 0 a 9 e letras A-F?", context: "Sistemas de numeração.", options: ["Binário", "Octal", "Decimal", "Hexadecimal"], correct: 3, difficulty: "Básico", topic: "Sistemas de Numeração", explanation: "Hexadecimal usa base 16: 0-9 e A-F (10-15)." },
+                    { text: "Qual o valor hexadecimal de 15 decimal?", context: "Conversão decimal-hexadecimal.", options: ["A", "B", "C", "F"], correct: 3, difficulty: "Básico", topic: "Sistemas de Numeração", explanation: "15 decimal = F em hexadecimal (A=10, B=11, C=12, D=13, E=14, F=15)." },
+                    { text: "A porta XOR (OU exclusivo) produz saída 1 quando:", context: "Portas lógicas.", options: ["Ambas entradas são 1", "Ambas entradas são 0", "As entradas são diferentes", "As entradas são iguais"], correct: 2, difficulty: "Básico", topic: "Portas Lógicas", explanation: "XOR dá 1 quando as entradas são diferentes (01 ou 10)." },
+                    { text: "Qual é a base do sistema binário?", context: "Sistemas de numeração.", options: ["2", "8", "10", "16"], correct: 0, difficulty: "Básico", topic: "Fundamentos", explanation: "Binário é base 2, utilizando apenas os dígitos 0 e 1." },
+                    // INTERMEDIÁRIO - 10 questões
+                    { text: "Qual é o resultado da expressão booleana A + (A · B)?", context: "Álgebra booleana.", options: ["A", "B", "AB", "A+B"], correct: 0, difficulty: "Intermediário", topic: "Álgebra Booleana", explanation: "Pela lei da absorção: A + (A·B) = A." },
+                    { text: "Quantos valores diferentes podem ser representados com 10 bits?", context: "Capacidade de representação.", options: ["512", "1024", "2048", "4096"], correct: 1, difficulty: "Intermediário", topic: "Fundamentos", explanation: "2¹⁰ = 1024 combinações diferentes." },
+                    { text: "O que é um decodificador?", context: "Circuitos combinacionais.", options: ["Converte código binário para saída única", "Converte entrada única para binário", "Soma dois números", "Compara dois valores"], correct: 0, difficulty: "Intermediário", topic: "Circuitos Combinacionais", explanation: "Decodificador converte um código binário de entrada em uma única saída ativa." },
+                    { text: "Qual a saída de uma porta NAND com entradas 1 e 1?", context: "Portas lógicas.", options: ["0", "1", "2", "Nenhuma"], correct: 0, difficulty: "Intermediário", topic: "Portas Lógicas", explanation: "NAND = NOT AND. AND(1,1)=1, então NOT=0." },
+                    { text: "Qual a representação binária do número decimal 255?", context: "Conversão decimal-binário.", options: ["11111111", "11111110", "10000000", "11110000"], correct: 0, difficulty: "Intermediário", topic: "Sistemas de Numeração", explanation: "255 em binário é 8 bits todos 1: 11111111." },
+                    { text: "O que é um multiplexador (MUX)?", context: "Circuitos combinacionais.", options: ["Seleciona uma entrada entre várias", "Distribui um sinal para várias saídas", "Soma sinais", "Compara sinais"], correct: 0, difficulty: "Intermediário", topic: "Circuitos Combinacionais", explanation: "Multiplexador seleciona uma das múltiplas entradas para enviar à saída." },
+                    { text: "Qual a porta lógica equivalente a (A NAND B) NAND (A NAND B)?", context: "Portas lógicas.", options: ["AND", "OR", "NOT", "XOR"], correct: 0, difficulty: "Intermediário", topic: "Portas Lógicas", explanation: "NAND(NAND) com as mesmas entradas equivale a AND." },
+                    { text: "O código ASCII de 'A' é 65. Qual é em binário?", context: "Códigos de caracteres.", options: ["01000001", "01100001", "00100001", "01000010"], correct: 0, difficulty: "Intermediário", topic: "Codificação", explanation: "65 decimal = 01000001 binário (64+1)." },
+                    { text: "Qual a função de um registrador de deslocamento?", context: "Circuitos sequenciais.", options: ["Armazenar dados", "Deslocar bits", "Contar pulsos", "Comparar valores"], correct: 1, difficulty: "Intermediário", topic: "Circuitos Sequenciais", explanation: "Registrador de deslocamento move os bits para esquerda ou direita a cada pulso de clock." },
+                    { text: "O que é um contador síncrono?", context: "Circuitos sequenciais.", options: ["Todos flip-flops recebem o mesmo clock", "Clock varia entre flip-flops", "Não usa clock", "Usa apenas um flip-flop"], correct: 0, difficulty: "Intermediário", topic: "Circuitos Sequenciais", explanation: "Contador síncrono tem todos os flip-flops acionados pelo mesmo clock." },
+                    // AVANÇADO - 10 questões
+                    { text: "Qual a expressão simplificada de F = A·B + A·B' + A'·B?", context: "Simplificação booleana.", options: ["A + B", "A·B", "A⊕B", "A+B'"], correct: 2, difficulty: "Avançado", topic: "Álgebra Booleana", explanation: "A·B + A·B' = A, então F = A + A'·B = A + B (XOR)." },
+                    { text: "Quantos endereços diferentes podem ser acessados com 16 bits de endereço?", context: "Capacidade de endereçamento.", options: ["16K", "32K", "64K", "128K"], correct: 2, difficulty: "Avançado", topic: "Sistemas Digitais", explanation: "2¹⁶ = 65536 = 64K endereços diferentes." },
+                    { text: "O que é um flip-flop tipo JK?", context: "Circuitos sequenciais.", options: ["Tem comportamento de toggle", "Só pode setar", "Só pode resetar", "Não tem estado proibido"], correct: 3, difficulty: "Avançado", topic: "Flip-Flops", explanation: "Flip-flop JK não tem estado proibido; J=K=1 causa toggle." },
+                    { text: "Qual a função de um conversor ADC?", context: "Conversão de sinais.", options: ["Digital para analógico", "Analógico para digital", "DC para AC", "AC para DC"], correct: 1, difficulty: "Avançado", topic: "Conversores", explanation: "ADC (Analog-to-Digital Converter) converte sinal analógico para digital." },
+                    { text: "O que é um barramento de dados?", context: "Arquitetura de computadores.", options: ["Caminho para transferência de dados", "Armazenamento temporário", "Controle de clock", "Gerenciamento de energia"], correct: 0, difficulty: "Avançado", topic: "Arquitetura", explanation: "Barramento de dados é o conjunto de fios que transportam dados entre componentes." },
+                    { text: "Qual a capacidade de memória endereçada por 20 bits?", context: "Cálculo de capacidade.", options: ["512KB", "1MB", "2MB", "4MB"], correct: 1, difficulty: "Avançado", topic: "Sistemas Digitais", explanation: "2²⁰ = 1.048.576 bytes = 1 Megabyte." },
+                    { text: "O que é um latch?", context: "Circuitos de memória.", options: ["Flip-flop sem clock", "Flip-flop com clock", "Porta lógica", "Contador"], correct: 0, difficulty: "Avançado", topic: "Circuitos Sequenciais", explanation: "Latch é um flip-flop sensível ao nível, não ao pulso de clock." },
+                    { text: "Qual a saída de um flip-flop D quando D=1 e clock ativo?", context: "Flip-flop tipo D.", options: ["Q=1, Q'=0", "Q=0, Q'=1", "Q=1, Q'=1", "Q=0, Q'=0"], correct: 0, difficulty: "Avançado", topic: "Flip-Flops", explanation: "Flip-flop D copia a entrada D para a saída Q no clock ativo." },
+                    { text: "O que caracteriza um circuito combinacional?", context: "Classificação de circuitos.", options: ["Saída depende apenas das entradas atuais", "Saída depende do estado anterior", "Usa clock", "Tem memória"], correct: 0, difficulty: "Avançado", topic: "Circuitos Combinacionais", explanation: "Circuitos combinacionais não têm memória; saída depende apenas das entradas presentes." },
+                    { text: "Qual a expressão simplificada de F = Σ(1,2,4,7) com 3 variáveis?", context: "Mapa de Karnaugh.", options: ["A⊕B⊕C", "A·B + A·C", "A'·B + A·C", "A⊕B"], correct: 2, difficulty: "Avançado", topic: "Álgebra Booleana", explanation: "Após simplificação no mapa de Karnaugh: A'·B + A·C." }
+                ]
+            },
+            circuitos: {
+                name: "Circuitos Elétricos",
+                color: "#f97316",
+                icon: "⚡",
+                questions: [
+                    // BÁSICO - 10 questões
+                    { text: "Qual a fórmula da Lei de Ohm?", context: "Relação entre tensão, corrente e resistência.", options: ["V = R × I", "P = V × I", "R = V + I", "I = R / V"], correct: 0, difficulty: "Básico", topic: "Lei de Ohm", explanation: "V = R × I: Tensão = Resistência × Corrente." },
+                    { text: "Qual a unidade de medida da resistência elétrica?", context: "Unidades elétricas.", options: ["Volt", "Ampère", "Ohm", "Watt"], correct: 2, difficulty: "Básico", topic: "Unidades", explanation: "Resistência é medida em Ohms (Ω)." },
+                    { text: "O que acontece com a corrente se a resistência aumenta, mantendo tensão constante?", context: "Lei de Ohm.", options: ["Aumenta", "Diminui", "Permanece igual", "Inverte"], correct: 1, difficulty: "Básico", topic: "Lei de Ohm", explanation: "I = V/R: se R aumenta, I diminui." },
+                    { text: "Qual a potência consumida por um aparelho de 100W ligado por 5 horas?", context: "Energia elétrica.", options: ["500Wh", "100Wh", "50Wh", "1000Wh"], correct: 0, difficulty: "Básico", topic: "Potência", explanation: "Energia = Potência × Tempo = 100W × 5h = 500Wh." },
+                    { text: "O que é corrente alternada (CA)?", context: "Tipos de corrente.", options: ["Corrente que muda de direção", "Corrente constante", "Corrente alta tensão", "Corrente baixa tensão"], correct: 0, difficulty: "Básico", topic: "Corrente", explanation: "CA inverte periodicamente a direção do fluxo de elétrons." },
+                    { text: "Qual aparelho doméstico geralmente consome mais energia?", context: "Consumo residencial.", options: ["TV", "Geladeira", "Chuveiro elétrico", "Lâmpada LED"], correct: 2, difficulty: "Básico", topic: "Consumo", explanation: "Chuveiro elétrico (5500W) é o maior consumidor da casa." },
+                    { text: "O que mede um multímetro na função 'V'?", context: "Instrumentos de medição.", options: ["Corrente", "Resistência", "Tensão", "Potência"], correct: 2, difficulty: "Básico", topic: "Medição", explanation: "A função V mede tensão elétrica em volts." },
+                    { text: "Qual a unidade de potência elétrica?", context: "Unidades.", options: ["Volt", "Ampère", "Ohm", "Watt"], correct: 3, difficulty: "Básico", topic: "Potência", explanation: "Potência é medida em Watts (W)." },
+                    { text: "Em um circuito série, a corrente é:", context: "Circuitos série.", options: ["Diferente em cada componente", "Igual em todos os componentes", "Maior no resistor maior", "Menor no resistor menor"], correct: 1, difficulty: "Básico", topic: "Circuitos Série", explanation: "Em série, a corrente é a mesma em todos os pontos." },
+                    { text: "Qual a função de um disjuntor?", context: "Proteção elétrica.", options: ["Medir energia", "Proteger contra sobrecorrente", "Converter tensão", "Armazenar energia"], correct: 1, difficulty: "Básico", topic: "Segurança", explanation: "Disjuntor desarma quando a corrente excede o valor seguro." },
+                    // INTERMEDIÁRIO - 10 questões
+                    { text: "Qual a resistência equivalente de dois resistores de 10Ω em paralelo?", context: "Associação de resistores.", options: ["20Ω", "10Ω", "5Ω", "15Ω"], correct: 2, difficulty: "Intermediário", topic: "Associação", explanation: "Req = (R1×R2)/(R1+R2) = 100/20 = 5Ω." },
+                    { text: "O que é a Lei de Kirchhoff das correntes (LKC)?", context: "Leis de Kirchhoff.", options: ["Soma das correntes em um nó é zero", "Soma das tensões em malha é zero", "V=RI", "P=VI"], correct: 0, difficulty: "Intermediário", topic: "Leis de Kirchhoff", explanation: "LKC: a soma das correntes que entram em um nó é igual à soma das que saem." },
+                    { text: "Qual a frequência da rede elétrica no Brasil?", context: "Sistema elétrico.", options: ["50Hz", "60Hz", "100Hz", "120Hz"], correct: 1, difficulty: "Intermediário", topic: "Corrente Alternada", explanation: "Brasil opera em 60Hz (60 ciclos por segundo)." },
+                    { text: "O que é um capacitor?", context: "Componentes passivos.", options: ["Armazena energia em campo elétrico", "Armazena energia em campo magnético", "Resiste à corrente", "Conduz corrente"], correct: 0, difficulty: "Intermediário", topic: "Componentes", explanation: "Capacitor armazena energia eletrostática em campo elétrico." },
+                    { text: "Qual a reatância capacitiva de um capacitor de 100µF em 60Hz?", context: "Circuitos CA.", options: ["~26.5Ω", "~10Ω", "~50Ω", "~100Ω"], correct: 0, difficulty: "Intermediário", topic: "Impedância", explanation: "Xc = 1/(2πfC) = 1/(2×3.14×60×0.0001) ≈ 26.5Ω." },
+                    { text: "O que é um transformador?", context: "Componentes.", options: ["Altera tensão CA", "Altera tensão CC", "Retifica corrente", "Amplifica sinal"], correct: 0, difficulty: "Intermediário", topic: "Transformadores", explanation: "Transformador altera níveis de tensão em corrente alternada." },
+                    { text: "Qual a potência aparente (VA) de um circuito com 10A e 220V?", context: "Potência em CA.", options: ["2200W", "2200VA", "220VA", "22VA"], correct: 1, difficulty: "Intermediário", topic: "Potência CA", explanation: "S = V×I = 220×10 = 2200VA." },
+                    { text: "O que significa fator de potência?", context: "Eficiência elétrica.", options: ["Relação entre potência ativa e aparente", "Eficiência do motor", "Perda no transformador", "Resistência do fio"], correct: 0, difficulty: "Intermediário", topic: "Fator de Potência", explanation: "FP = P/S, quanto mais próximo de 1, melhor." },
+                    { text: "Qual a diferença entre CC e CA?", context: "Tipos de corrente.", options: ["CC tem direção constante, CA alterna", "CA tem direção constante, CC alterna", "CC é mais perigosa", "CA não existe no Brasil"], correct: 0, difficulty: "Intermediário", topic: "Corrente", explanation: "Corrente Contínua (CC) tem fluxo constante; Alternada (CA) inverte periodicamente." },
+                    { text: "O que é um motor de indução?", context: "Máquinas elétricas.", options: ["Motor CA sem escovas", "Motor CC com escovas", "Motor universal", "Motor síncrono"], correct: 0, difficulty: "Intermediário", topic: "Motores", explanation: "Motor de indução é o mais comum em CA, não usa escovas." },
+                    // AVANÇADO - 10 questões
+                    { text: "Qual a expressão da impedância de um circuito RLC série?", context: "Circuitos RLC.", options: ["Z = √(R² + (XL-XC)²)", "Z = R + XL + XC", "Z = R × XL × XC", "Z = √(R² + XL² + XC²)"], correct: 0, difficulty: "Avançado", topic: "Impedância", explanation: "Impedância total: Z = √(R² + (XL - XC)²)." },
+                    { text: "O que é ressonância em um circuito RLC?", context: "Fenômenos elétricos.", options: ["XL = XC", "R = XL", "R = XC", "XL = 2XC"], correct: 0, difficulty: "Avançado", topic: "Ressonância", explanation: "Ressonância ocorre quando reatância indutiva iguala reatância capacitiva." },
+                    { text: "Qual a frequência de ressonância de um circuito com L=10mH e C=100µF?", context: "Cálculo de ressonância.", options: ["~159Hz", "~50Hz", "~100Hz", "~200Hz"], correct: 0, difficulty: "Avançado", topic: "Ressonância", explanation: "fr = 1/(2π√LC) = 1/(2π√0.01×0.0001) ≈ 159Hz." },
+                    { text: "O que é um inversor de frequência?", context: "Controle de motores.", options: ["Controla velocidade do motor CA", "Converte CC para CA", "Retifica CA para CC", "Aumenta tensão"], correct: 0, difficulty: "Avançado", topic: "Controle", explanation: "Inversor de frequência varia a frequência do motor, controlando sua velocidade." },
+                    { text: "Qual a diferença entre potência ativa e reativa?", context: "Potência em CA.", options: ["Ativa realiza trabalho, reativa não", "Reativa realiza trabalho", "Ambas realizam trabalho", "Nenhuma realiza trabalho"], correct: 0, difficulty: "Avançado", topic: "Potência", explanation: "Potência ativa (W) realiza trabalho; reativa (VAR) mantém campos elétricos/magnéticos." },
+                    { text: "O que é um CLP (Controlador Lógico Programável)?", context: "Automação.", options: ["Controlador industrial programável", "Tipo de motor", "Tipo de sensor", "Tipo de relé"], correct: 0, difficulty: "Avançado", topic: "Automação", explanation: "CLP é usado para automatizar processos industriais." },
+                    { text: "Qual a eficiência de um motor com entrada 1000W e saída 850W?", context: "Eficiência.", options: ["85%", "90%", "80%", "95%"], correct: 0, difficulty: "Avançado", topic: "Eficiência", explanation: "η = Psaída/Pentrada = 850/1000 = 85%." },
+                    { text: "O que é um tiristor (SCR)?", context: "Eletrônica de potência.", options: ["Dispositivo semicondutor controlado", "Tipo de resistor", "Tipo de capacitor", "Tipo de indutor"], correct: 0, difficulty: "Avançado", topic: "Eletrônica de Potência", explanation: "SCR é um retificador controlado de silício, usado em controle de potência." },
+                    { text: "Qual a função de um diodo de roda livre?", context: "Proteção de circuitos.", options: ["Protege contra picos de tensão", "Retifica corrente", "Amplifica sinal", "Filtra ruído"], correct: 0, difficulty: "Avançado", topic: "Proteção", explanation: "Diodo de roda livre protege contra picos indutivos quando a carga é desligada." },
+                    { text: "O que caracteriza um circuito trifásico?", context: "Sistemas elétricos.", options: ["Três fases defasadas em 120°", "Três fases em fase", "Três fios neutros", "Três transformadores"], correct: 0, difficulty: "Avançado", topic: "Sistemas Trifásicos", explanation: "Sistema trifásico tem três tensões defasadas em 120° entre si." }
+                ]
+            },
+            redes: {
+                name: "Redes de Computadores",
+                color: "#3b82f6",
+                icon: "🌐",
+                questions: [
+                    // BÁSICO - 10 questões
+                    { text: "Qual camada do modelo OSI cuida do roteamento?", context: "Modelo OSI.", options: ["Aplicação", "Transporte", "Rede", "Física"], correct: 2, difficulty: "Básico", topic: "Modelo OSI", explanation: "Camada de Rede (Layer 3) cuida de endereçamento IP e roteamento." },
+                    { text: "O que significa IP?", context: "Protocolos de rede.", options: ["Internet Protocol", "Internet Provider", "Internal Protocol", "International Protocol"], correct: 0, difficulty: "Básico", topic: "Protocolos", explanation: "IP (Internet Protocol) é o protocolo de comunicação da internet." },
+                    { text: "Qual a diferença entre TCP e UDP?", context: "Protocolos de transporte.", options: ["TCP é confiável, UDP é rápido", "TCP é mais rápido", "UDP é mais confiável", "São iguais"], correct: 0, difficulty: "Básico", topic: "Transporte", explanation: "TCP garante entrega, UDP prioriza velocidade." },
+                    { text: "O que é um switch?", context: "Dispositivos de rede.", options: ["Conecta dispositivos em uma rede", "Conecta redes diferentes", "Acessa internet", "Protege a rede"], correct: 0, difficulty: "Básico", topic: "Dispositivos", explanation: "Switch conecta dispositivos em uma mesma rede local (LAN)." },
+                    { text: "O que é Wi-Fi?", context: "Tecnologia sem fio.", options: ["Padrão para redes sem fio", "Tipo de cabo", "Provedor de internet", "Protocolo de segurança"], correct: 0, difficulty: "Básico", topic: "Wireless", explanation: "Wi-Fi é a tecnologia que permite conexão sem fio baseada no padrão IEEE 802.11." },
+                    { text: "O que é um endereço MAC?", context: "Endereçamento.", options: ["Endereço físico único", "Endereço IP", "Nome da rede", "Senha do Wi-Fi"], correct: 0, difficulty: "Básico", topic: "Endereçamento", explanation: "MAC é o endereço físico único de cada placa de rede." },
+                    { text: "O que é DNS?", context: "Serviços de rede.", options: ["Traduz nomes em IPs", "Atribui IPs", "Protege a rede", "Armazena sites"], correct: 0, difficulty: "Básico", topic: "Serviços", explanation: "DNS (Domain Name System) traduz nomes de domínio em endereços IP." },
+                    { text: "Qual a faixa de IPs privados mais comum?", context: "Endereçamento IP.", options: ["192.168.x.x", "10.0.x.x", "172.16.x.x", "8.8.x.x"], correct: 0, difficulty: "Básico", topic: "Endereçamento", explanation: "192.168.x.x é a faixa mais usada em redes domésticas." },
+                    { text: "O que significa HTTP?", context: "Protocolos.", options: ["HyperText Transfer Protocol", "High Transfer Protocol", "Hyper Transfer Protocol", "Home Transfer Protocol"], correct: 0, difficulty: "Básico", topic: "Protocolos", explanation: "HTTP é o protocolo para transferência de páginas web." },
+                    { text: "O que é um roteador?", context: "Dispositivos.", options: ["Conecta redes diferentes", "Conecta dispositivos na mesma rede", "Aumenta sinal Wi-Fi", "Protege contra vírus"], correct: 0, difficulty: "Básico", topic: "Dispositivos", explanation: "Roteador conecta redes diferentes (ex: sua LAN com a internet)." },
+                    // INTERMEDIÁRIO - 10 questões
+                    { text: "Quantos bits tem um endereço IPv4?", context: "Endereçamento IP.", options: ["32 bits", "64 bits", "128 bits", "16 bits"], correct: 0, difficulty: "Intermediário", topic: "IPv4", explanation: "IPv4 usa 32 bits, organizados em 4 octetos." },
+                    { text: "O que é uma sub-rede (subnet)?", context: "Divisão de redes.", options: ["Divisão lógica de uma rede", "Rede sem fio", "Rede privada", "Rede pública"], correct: 0, difficulty: "Intermediário", topic: "Sub-redes", explanation: "Sub-rede divide uma rede maior em segmentos lógicos." },
+                    { text: "Qual porta padrão do HTTP?", context: "Portas de serviço.", options: ["80", "443", "21", "25"], correct: 0, difficulty: "Intermediário", topic: "Portas", explanation: "HTTP usa porta 80; HTTPS usa 443." },
+                    { text: "O que é um firewall?", context: "Segurança.", options: ["Filtra tráfego de rede", "Aumenta velocidade", "Armazena dados", "Gerencia IPs"], correct: 0, difficulty: "Intermediário", topic: "Segurança", explanation: "Firewall bloqueia ou permite tráfego com base em regras de segurança." },
+                    { text: "Qual o alcance típico de uma rede Wi-Fi 2.4GHz?", context: "Wireless.", options: ["Até 30-50m", "Até 10m", "Até 100m", "Até 200m"], correct: 0, difficulty: "Intermediário", topic: "Wi-Fi", explanation: "2.4GHz tem maior alcance (30-50m) mas menor velocidade que 5GHz." },
+                    { text: "O que é WPA2?", context: "Segurança Wi-Fi.", options: ["Protocolo de segurança Wi-Fi", "Tipo de roteador", "Padrão de cabo", "Velocidade de rede"], correct: 0, difficulty: "Intermediário", topic: "Segurança", explanation: "WPA2 é o padrão de segurança para redes Wi-Fi." },
+                    { text: "O que significa LAN?", context: "Tipos de rede.", options: ["Local Area Network", "Large Area Network", "Long Area Network", "Low Area Network"], correct: 0, difficulty: "Intermediário", topic: "Tipos de Rede", explanation: "LAN é uma rede local, como a da sua casa ou escritório." },
+                    { text: "Qual a função do protocolo DHCP?", context: "Protocolos.", options: ["Atribuir IPs automaticamente", "Traduzir nomes", "Criptografar dados", "Enviar emails"], correct: 0, difficulty: "Intermediário", topic: "Protocolos", explanation: "DHCP (Dynamic Host Configuration Protocol) atribui IPs automaticamente." },
+                    { text: "O que é latência?", context: "Desempenho.", options: ["Tempo de resposta da rede", "Velocidade de download", "Quantidade de dados", "Largura de banda"], correct: 0, difficulty: "Intermediário", topic: "Desempenho", explanation: "Latência é o tempo entre o envio e o recebimento de dados." },
+                    { text: "O que é um ataque DDoS?", context: "Segurança.", options: ["Sobrecarga de servidor", "Roubo de dados", "Vírus", "Phishing"], correct: 0, difficulty: "Intermediário", topic: "Segurança", explanation: "DDoS (Distributed Denial of Service) sobrecarrega um servidor com tráfego." },
+                    // AVANÇADO - 10 questões
+                    { text: "Quantos bits tem um endereço IPv6?", context: "IPv6.", options: ["128 bits", "64 bits", "32 bits", "256 bits"], correct: 0, difficulty: "Avançado", topic: "IPv6", explanation: "IPv6 usa 128 bits, permitindo 2¹²⁸ endereços." },
+                    { text: "O que é um proxy reverso?", context: "Servidores.", options: ["Proxy do lado do servidor", "Proxy do lado do cliente", "Firewall", "Balanceador de carga"], correct: 0, difficulty: "Avançado", topic: "Servidores", explanation: "Proxy reverso recebe requisições e as distribui para servidores internos." },
+                    { text: "O que é o protocolo BGP?", context: "Roteamento.", options: ["Protocolo de roteamento entre AS", "Protocolo de email", "Protocolo web", "Protocolo de arquivos"], correct: 0, difficulty: "Avançado", topic: "Roteamento", explanation: "BGP (Border Gateway Protocol) é o protocolo que roteia entre sistemas autônomos (AS)." },
+                    { text: "O que é o protocolo OSPF?", context: "Roteamento interno.", options: ["Protocolo de roteamento interno", "Protocolo de segurança", "Protocolo de email", "Protocolo web"], correct: 0, difficulty: "Avançado", topic: "Roteamento", explanation: "OSPF (Open Shortest Path First) é um protocolo de roteamento interno (IGP)." },
+                    { text: "O que é VPN?", context: "Redes privadas.", options: ["Rede privada virtual", "Rede pública", "Rede sem fio", "Rede de dados"], correct: 0, difficulty: "Avançado", topic: "Segurança", explanation: "VPN cria um túnel criptografado entre duas redes." },
+                    { text: "Qual a diferença entre VLAN e VPN?", context: "Redes.", options: ["VLAN é física, VPN é virtual", "VLAN é virtual, VPN é física", "Ambas são iguais", "Ambas são físicas"], correct: 0, difficulty: "Avançado", topic: "Redes", explanation: "VLAN separa redes logicamente dentro do mesmo switch; VPN conecta redes remotamente." },
+                    { text: "O que é SDN (Software Defined Networking)?", context: "Redes modernas.", options: ["Controle de rede por software", "Hardware dedicado", "Rede sem fio", "Criptografia"], correct: 0, difficulty: "Avançado", topic: "Redes", explanation: "SDN separa plano de controle do plano de dados, centralizando a gestão." },
+                    { text: "O que é QoS (Quality of Service)?", context: "Qualidade de rede.", options: ["Priorização de tráfego", "Velocidade da rede", "Segurança", "Criptografia"], correct: 0, difficulty: "Avançado", topic: "Qualidade", explanation: "QoS garante prioridade para tráfego crítico (voz, vídeo)." },
+                    { text: "O que é um certificado SSL/TLS?", context: "Segurança.", options: ["Criptografia de comunicação", "Autenticação de usuário", "Firewall", "Antivírus"], correct: 0, difficulty: "Avançado", topic: "Segurança", explanation: "SSL/TLS criptografa a comunicação entre cliente e servidor." },
+                    { text: "O que significa MPLS?", context: "Roteamento avançado.", options: ["Multiprotocol Label Switching", "Multi Protocol System", "Main Protocol Label", "Multi Path Service"], correct: 0, difficulty: "Avançado", topic: "Roteamento", explanation: "MPLS usa rótulos para encaminhar pacotes, mais rápido que roteamento IP tradicional." }
+                ]
+            }
+        };
+
+        // ==================== ESTADO DO QUIZ ====================
+        let currentSubject = null;
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = [];
+        let answerLocked = false;
+
+        // ==================== FUNÇÕES ====================
+        function selectSubject(subject) {
+            if (subject === null) {
+                // Voltar para seleção
+                currentSubject = null;
+                document.getElementById('progress-card').classList.add('hidden');
+                document.getElementById('question-card').classList.add('hidden');
+                document.getElementById('result-card').classList.add('hidden');
+
+                // Resetar estilo dos botões
+                document.querySelectorAll('.subject-badge').forEach(btn => {
+                    btn.classList.remove('active', 'bg-emerald-500', 'text-white');
+                    btn.classList.add('bg-white', 'dark:bg-slate-800');
+                });
+                return;
+            }
+
+            currentSubject = subject;
+            currentQuestions = [...questoes[subject].questions];
+            currentIndex = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            answerLocked = false;
+
+            // Atualizar UI dos botões
+            document.querySelectorAll('.subject-badge').forEach(btn => {
+                btn.classList.remove('active', 'bg-emerald-500', 'text-white');
+                btn.classList.add('bg-white', 'dark:bg-slate-800');
+            });
+            document.getElementById(`btn-${subject}`).classList.add('active', 'bg-emerald-500', 'text-white');
+            document.getElementById(`btn-${subject}`).classList.remove('bg-white', 'dark:bg-slate-800');
+
+            // Mostrar cards
+            document.getElementById('progress-card').classList.remove('hidden');
+            document.getElementById('question-card').classList.remove('hidden');
+            document.getElementById('result-card').classList.add('hidden');
+
+            // Atualizar nome da disciplina
+            document.getElementById('subject-name').innerHTML = `<i class="fas ${subject === 'eletronica' ? 'fa-microchip' : subject === 'circuitos' ? 'fa-bolt' : 'fa-globe'} mr-2"></i>${questoes[subject].name}`;
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = currentQuestions[currentIndex];
+            const progress = ((currentIndex + 1) / currentQuestions.length) * 100;
+
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            document.getElementById('question-counter').textContent = `Questão ${currentIndex + 1}/${currentQuestions.length}`;
+            document.getElementById('question-text').textContent = q.text;
+
+            // Dificuldade
+            const diffBadge = document.getElementById('difficulty-badge');
+            diffBadge.textContent = q.difficulty;
+            if (q.difficulty === 'Básico') diffBadge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300";
+            else if (q.difficulty === 'Intermediário') diffBadge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300";
+            else diffBadge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300";
+
+            // Tópico
+            document.getElementById('topic-badge').textContent = q.topic;
+
+            // Contexto
+            const contextBox = document.getElementById('context-box');
+            if (q.context) {
+                contextBox.innerHTML = `<i class="fas fa-lightbulb text-${currentSubject === 'eletronica' ? 'purple' : currentSubject === 'circuitos' ? 'orange' : 'blue'}-500 mr-2"></i>${q.context}`;
+                contextBox.classList.remove('hidden');
+            } else {
+                contextBox.classList.add('hidden');
+            }
+
+            // Opções
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = q.options.map((opt, idx) => `
+                <button class="option-btn" onclick="selectAnswer(${idx})">
+                    <span class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-sm font-bold">${String.fromCharCode(65 + idx)}</span>
+                    <span class="flex-1">${opt}</span>
+                </button>
+            `).join('');
+
+            // Resetar botão próximo
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = true;
+            nextBtn.classList.remove('bg-emerald-500', 'text-white');
+            nextBtn.classList.add('bg-slate-200', 'dark:bg-slate-700', 'text-slate-400', 'dark:text-slate-500', 'cursor-not-allowed');
+
+            // Esconder explicação
+            document.getElementById('explanation-box').classList.add('hidden');
+
+            answerLocked = false;
+        }
+
+        function selectAnswer(selectedIdx) {
+            if (answerLocked) return;
+
+            const q = currentQuestions[currentIndex];
+            const isCorrect = (selectedIdx === q.correct);
+
+            // Salvar resposta
+            userAnswers[currentIndex] = { selected: selectedIdx, correct: isCorrect };
+
+            // Marcar opções
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.correct) {
+                    btn.classList.add('correct');
+                    btn.innerHTML += '<i class="fas fa-check text-emerald-400 ml-auto"></i>';
+                } else if (idx === selectedIdx && idx !== q.correct) {
+                    btn.classList.add('wrong');
+                    btn.innerHTML += '<i class="fas fa-times text-red-400 ml-auto"></i>';
+                }
+            });
+
+            // Mostrar explicação
+            const explanationBox = document.getElementById('explanation-box');
+            document.getElementById('explanation-text').textContent = q.explanation;
+            explanationBox.classList.remove('hidden');
+
+            // Habilitar botão próximo
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('bg-slate-200', 'dark:bg-slate-700', 'text-slate-400', 'dark:text-slate-500', 'cursor-not-allowed');
+            nextBtn.classList.add('bg-emerald-500', 'text-white');
+
+            answerLocked = true;
+        }
+
+        function nextQuestion() {
+            if (!answerLocked) return;
+
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            const total = currentQuestions.length;
+            const correctCount = userAnswers.filter(a => a && a.correct).length;
+            const percentage = Math.round((correctCount / total) * 100);
+
+            let message = "";
+            if (percentage >= 90) message = "🎓 Excelente! Você domina o assunto! Parabéns!";
+            else if (percentage >= 70) message = "👍 Muito bom! Você tem um ótimo conhecimento! Continue praticando.";
+            else if (percentage >= 50) message = "📚 Bom! Revisar alguns conceitos vai te ajudar a ir ainda mais longe.";
+            else message = "💪 Continue estudando! Reveja os conceitos e tente novamente. Você consegue!";
+
+            document.getElementById('result-title').textContent = `${questoes[currentSubject].name} - Quiz Concluído!`;
+            document.getElementById('result-score').textContent = `Você acertou ${correctCount} de ${total} questões (${percentage}%)`;
+            document.getElementById('result-progress').style.width = `${percentage}%`;
+            document.getElementById('result-message').textContent = message;
+
+            document.getElementById('question-card').classList.add('hidden');
+            document.getElementById('result-card').classList.remove('hidden');
+        }
+
+        function restartQuiz() {
+            if (currentSubject) {
+                currentQuestions = [...questoes[currentSubject].questions];
+                currentIndex = 0;
+                userAnswers = new Array(currentQuestions.length).fill(null);
+                answerLocked = false;
+
+                document.getElementById('result-card').classList.add('hidden');
+                document.getElementById('question-card').classList.remove('hidden');
+                renderQuestion();
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('quiz_theme', isDark ? 'dark' : 'light');
+            icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('quiz_theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fas fa-sun';
+            }
+        });
+    </script>
+<script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js"); }</script>
+<script type="module" src="./js/tracker.js"></script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }</script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

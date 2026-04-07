@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <script src="js/theme.js"></script>
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OlloApp Lab">
+    <meta name="application-name" content="OlloApp Engineering Lab">
+    <meta name="theme-color" content="#10b981">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>História da Tecnologia | OlloApp Engineering Lab</title>
+    <script src="https://cdn.tailwindcss.com/3.4.1"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            transition: all 0.3s;
+        }
+
+        html.dark body {
+            background: #0f172a;
+            color: #f1f5f9;
+        }
+
+        .glass-card {
+            background: white;
+            border-radius: 28px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        html.dark .glass-card {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        .theme-toggle {
+            width: 44px;
+            height: 44px;
+            border-radius: 40px;
+            background: #f1f5f9;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        html.dark .theme-toggle {
+            background: #334155;
+            color: #fbbf24;
+        }
+
+        .app-footer {
+            margin-top: 48px;
+            padding: 24px 20px;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        html.dark .app-footer {
+            border-top-color: #1e293b;
+        }
+
+        .container-custom {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        @media (max-width: 768px) {
+            .container-custom {
+                padding: 0 16px;
+            }
+        }
+
+        .timeline-dot {
+            position: relative;
+            padding-left: 24px;
+        }
+
+        .timeline-dot::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 10px;
+            height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+        }
+
+        .floating-icon {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+    </style>
+
+
+
+
+    <link rel="icon" type="image/x-icon" href="icons/favicon.ico">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <script>
+        // Lê a memória do navegador ANTES de renderizar a página
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+
+<body>
+    <div class="container-custom pt-6">
+        <div class="flex justify-between items-center mb-6">
+            <a href="index.html"
+                class="flex items-center gap-2 text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 transition">
+                <i class="fas fa-arrow-left text-sm"></i>
+                <span class="text-sm font-medium">Voltar ao Início</span>
+            </a>
+            <button onclick="toggleTheme()" class="theme-toggle"><i id="theme-icon" class="fas fa-moon"></i></button>
+        </div>
+    </div>
+
+    <div class="container-custom text-center mb-10">
+        <div class="inline-flex items-center gap-2 bg-emerald-100 dark:bg-emerald-900/30 px-4 py-2 rounded-full mb-4">
+            <i class="fas fa-history text-emerald-500"></i>
+            <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">A Jornada da Tecnologia</span>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-bold text-slate-800 dark:text-white mb-4">Como tudo começou?</h1>
+        <p class="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">Das primeiras válvulas à internet que conecta o
+            mundo. Conheça as mentes brilhantes e os momentos que mudaram a história.</p>
+    </div>
+
+    <div class="container-custom mb-12">
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="glass-card p-6 text-center hover:scale-105 transition-transform">
+                <div class="text-5xl mb-4 floating-icon">🔲</div>
+                <h3 class="font-bold text-xl">Eletrônica Digital</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Do transistor ao chip moderno</p>
+                <div class="mt-4 text-xs text-emerald-500">1947 • Transistor • 1971 • Microprocessador</div>
+            </div>
+            <div class="glass-card p-6 text-center hover:scale-105 transition-transform">
+                <div class="text-5xl mb-4 floating-icon">⚡</div>
+                <h3 class="font-bold text-xl">Circuitos Elétricos</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400">As origens da eletricidade</p>
+                <div class="mt-4 text-xs text-emerald-500">1800 • Pilha de Volta • 1827 • Lei de Ohm</div>
+            </div>
+            <div class="glass-card p-6 text-center hover:scale-105 transition-transform">
+                <div class="text-5xl mb-4 floating-icon">🌐</div>
+                <h3 class="font-bold text-xl">Redes de Computadores</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400">A conexão que uniu o planeta</p>
+                <div class="mt-4 text-xs text-emerald-500">1969 • ARPANET • 1989 • World Wide Web</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-custom mb-12">
+        <div class="glass-card p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div
+                    class="w-12 h-12 rounded-2xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center text-2xl">
+                    🔲</div>
+                <h2 class="text-2xl font-bold">Eletrônica Digital</h2>
+            </div>
+            <div class="space-y-5 pl-4 border-l-2 border-violet-300 dark:border-violet-700">
+                <div class="timeline-dot"><span
+                        class="text-sm font-mono bg-violet-100 dark:bg-violet-900/50 px-2 py-0.5 rounded-full">1947</span>
+                    <span class="font-bold text-violet-600">Invenção do Transistor</span>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">John Bardeen, Walter Brattain e William
+                        Shockley criam o transistor nos Bell Labs, revolucionando a eletrônica.</p>
+                </div>
+                <div class="timeline-dot"><span
+                        class="text-sm font-mono bg-violet-100 dark:bg-violet-900/50 px-2 py-0.5 rounded-full">1958</span>
+                    <span class="font-bold text-violet-600">Circuito Integrado</span>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Jack Kilby cria o primeiro chip,
+                        combinando múltiplos transistores em um único componente.</p>
+                </div>
+                <div class="timeline-dot"><span
+                        class="text-sm font-mono bg-violet-100 dark:bg-violet-900/50 px-2 py-0.5 rounded-full">1971</span>
+                    <span class="font-bold text-violet-600">Primeiro Microprocessador</span>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Intel lança o 4004, o primeiro
+                        processador comercial com 2.300 transistores.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-custom mb-12">
+        <div class="glass-card p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div
+                    class="w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-2xl">
+                    ⚡</div>
+                <h2 class="text-2xl font-bold">Circuitos Elétricos</h2>
+            </div>
+            <div class="space-y-5 pl-4 border-l-2 border-orange-300 dark:border-orange-700">
+                <div class="timeline-dot"><span
+                        class="text-sm font-mono bg-orange-100 dark:bg-orange-900/50 px-2 py-0.5 rounded-full">1800</span>
+                    <span class="font-bold text-orange-600">A Primeira Bateria</span>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Alessandro Volta inventa a pilha
+                        voltaica, primeira fonte de corrente contínua.</p>
+                </div>
+                <div class="timeline-dot"><span
+                        class="text-sm font-mono bg-orange-100 dark:bg-orange-900/50 px-2 py-0.5 rounded-full">1827</span>
+                    <span class="font-bold text-orange-600">Lei de Ohm</span>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Georg Ohm publica V = R × I, base da
+                        análise de circuitos.</p>
+                </div>
+                <div class="timeline-dot"><span
+                        class="text-sm font-mono bg-orange-100 dark:bg-orange-900/50 px-2 py-0.5 rounded-full">1879</span>
+                    <span class="font-bold text-orange-600">Lâmpada Incandescente</span>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Thomas Edison patenteia a lâmpada,
+                        tornando a eletricidade acessível.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-custom mb-12">
+        <div class="glass-card p-6 md:p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div
+                    class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-2xl">
+                    🌐</div>
+                <h2 class="text-2xl font-bold">Redes de Computadores</h2>
+            </div>
+            <div class="space-y-5 pl-4 border-l-2 border-blue-300 dark:border-blue-700">
+                <div class="timeline-dot"><span
+                        class="text-sm font-mono bg-blue-100 dark:bg-blue-900/50 px-2 py-0.5 rounded-full">1969</span>
+                    <span class="font-bold text-blue-600">ARPANET: "LO"</span>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">A primeira mensagem da internet foi "LO".
+                        O sistema caiu antes de completar "LOGIN".</p>
+                </div>
+                <div class="timeline-dot"><span
+                        class="text-sm font-mono bg-blue-100 dark:bg-blue-900/50 px-2 py-0.5 rounded-full">1973</span>
+                    <span class="font-bold text-blue-600">TCP/IP</span>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Vinton Cerf e Robert Kahn criam o
+                        protocolo que conecta redes diferentes.</p>
+                </div>
+                <div class="timeline-dot"><span
+                        class="text-sm font-mono bg-blue-100 dark:bg-blue-900/50 px-2 py-0.5 rounded-full">1989</span>
+                    <span class="font-bold text-blue-600">World Wide Web</span>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Tim Berners-Lee cria HTML, HTTP e o
+                        primeiro navegador.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-custom mb-12">
+        <h2 class="text-2xl font-bold text-center mb-6">👨‍🔬 Mentes que Mudaram o Mundo</h2>
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="glass-card p-5 text-center">
+                <div
+                    class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-violet-400 to-violet-600 flex items-center justify-center text-3xl mb-3">
+                    🔲</div>
+                <h3 class="font-bold">Jack Kilby</h3>
+                <p class="text-xs text-slate-500">Prêmio Nobel 2000</p>
+                <p class="text-sm mt-2">Inventor do circuito integrado.</p>
+            </div>
+            <div class="glass-card p-5 text-center">
+                <div
+                    class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center text-3xl mb-3">
+                    ⚡</div>
+                <h3 class="font-bold">Nikola Tesla</h3>
+                <p class="text-xs text-slate-500">Gênio da Corrente Alternada</p>
+                <p class="text-sm mt-2">Pai do sistema elétrico que usamos hoje.</p>
+            </div>
+            <div class="glass-card p-5 text-center">
+                <div
+                    class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-3xl mb-3">
+                    🌐</div>
+                <h3 class="font-bold">Tim Berners-Lee</h3>
+                <p class="text-xs text-slate-500">Criador da WWW</p>
+                <p class="text-sm mt-2">Inventou a web gratuitamente.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-custom mb-12">
+        <div
+            class="glass-card p-6 bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/30">
+            <div class="flex items-center gap-3 mb-4"><i class="fas fa-star text-yellow-500"></i>
+                <h3 class="font-bold">Curiosidades Incríveis</h3>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="flex gap-2"><i class="fas fa-microchip text-violet-500"></i>
+                    <p class="text-sm">O ENIAC (1946) pesava 27 toneladas e ocupava 167m².</p>
+                </div>
+                <div class="flex gap-2"><i class="fas fa-wifi text-blue-500"></i>
+                    <p class="text-sm">O Wi-Fi surgiu de uma tentativa de detectar ondas gravitacionais.</p>
+                </div>
+                <div class="flex gap-2"><i class="fas fa-bolt text-orange-500"></i>
+                    <p class="text-sm">A guerra das correntes entre Edison (CC) e Tesla (CA) definiu nosso sistema.</p>
+                </div>
+                <div class="flex gap-2"><i class="fas fa-mobile-alt text-emerald-500"></i>
+                    <p class="text-sm">O primeiro celular (1983) custava US$ 3.995.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <p>OlloApp Engineering Lab • 2026</p>
+        <p class="mt-1">🔒 Navegação segura • Sem coleta de dados pessoais</p>
+    </footer>
+
+
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            html.classList.toggle('dark');
+            localStorage.setItem('history_theme', html.classList.contains('dark') ? 'dark' : 'light');
+            icon.className = html.classList.contains('dark') ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        if (localStorage.getItem('history_theme') === 'dark' || (!localStorage.getItem('history_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            document.getElementById('theme-icon').className = 'fas fa-sun';
+        }
+    </script>
+    <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js"); }</script>
+    <script type="module" src="./js/tracker.js"></script>
+    <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }</script>
+</body>
+
+</html>
+
+

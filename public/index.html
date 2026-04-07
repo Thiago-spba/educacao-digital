@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <script src="js/theme.js"></script>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OlloApp Lab">
+    <meta name="application-name" content="OlloApp Engineering Lab">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#10b981">
+    <title>OlloApp Engineering Lab | Entenda+</title>
+
+    <script src="https://cdn.tailwindcss.com/3.4.1"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        html.dark body {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            min-height: 100vh;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Subject Cards */
+        .subject-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        html.dark .subject-card {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        .subject-card:active {
+            transform: scale(0.98);
+        }
+
+        /* History Card */
+        .history-card {
+            background: linear-gradient(135deg, #fef9e3 0%, #fdf4e6 100%);
+            border-radius: 28px;
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid #fde68a;
+            position: relative;
+            overflow: hidden;
+        }
+
+        html.dark .history-card {
+            background: linear-gradient(135deg, #2d2a1f 0%, #2a2418 100%);
+            border-color: #854d0e;
+        }
+
+        .history-card:active {
+            transform: scale(0.98);
+        }
+
+        .history-card::before {
+            content: "📜";
+            position: absolute;
+            font-size: 8rem;
+            opacity: 0.05;
+            bottom: -20px;
+            right: -20px;
+            pointer-events: none;
+        }
+
+        /* Buttons */
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #e2e8f0;
+            padding: 0.75rem 1.75rem;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: inherit;
+        }
+
+        html.dark .btn-outline {
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn-outline:active {
+            transform: scale(0.97);
+        }
+
+        .btn-history {
+            background: #f59e0b;
+            border: none;
+            color: white;
+            padding: 0.75rem 1.75rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        html.dark .btn-history {
+            background: #d97706;
+        }
+
+        .btn-history:active {
+            transform: scale(0.97);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            width: 44px;
+            height: 44px;
+            border-radius: 60px;
+            border: none;
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+
+        html.dark .theme-toggle {
+            background: #334155;
+            color: #fbbf24;
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 72px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 3rem;
+            z-index: 50;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        html.dark .bottom-nav {
+            background: rgba(15, 23, 42, 0.96);
+            border-top-color: #1e293b;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 0.5rem 1.5rem;
+            color: #64748b;
+            transition: all 0.2s ease;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        html.dark .nav-item {
+            color: #94a3b8;
+        }
+
+        .nav-item.active {
+            color: #10b981;
+        }
+
+        .nav-icon {
+            font-size: 1.4rem;
+        }
+
+        .nav-label {
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .app-footer {
+            margin-top: 3rem;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        html.dark .app-footer {
+            border-top-color: #1e293b;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 640px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+            }
+
+            .subject-card {
+                padding: 1.25rem;
+            }
+
+            .subject-card h3 {
+                font-size: 1.25rem;
+            }
+
+            .subject-card p {
+                font-size: 0.875rem;
+            }
+
+            .history-card {
+                padding: 1.25rem;
+            }
+        }
+
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+        }
+
+        @media (min-width: 1025px) {
+            .cards-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.75rem;
+            }
+        }
+
+        /* Container */
+        .container-main {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem 1.5rem 6rem;
+        }
+
+        @media (min-width: 768px) {
+            .container-main {
+                padding: 2rem 2rem 6rem;
+            }
+        }
+
+        /* Separator */
+        .separator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0 1.5rem;
+        }
+
+        .separator-line {
+            height: 1px;
+            flex: 1;
+            background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+        }
+
+        html.dark .separator-line {
+            background: linear-gradient(90deg, transparent, #334155, transparent);
+        }
+
+        .separator-icon {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        /* Podcast Banner */
+        .podcast-banner-wrapper {
+            position: relative;
+            cursor: pointer;
+            margin-top: 1.5rem;
+        }
+
+        .podcast-glow {
+            position: absolute;
+            inset: -4px;
+            background: linear-gradient(to right, #059669, #0891b2);
+            border-radius: 32px;
+            filter: blur(12px);
+            opacity: 0.25;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .podcast-banner-wrapper:hover .podcast-glow {
+            opacity: 0.4;
+        }
+
+        .podcast-banner-wrapper:active {
+            transform: scale(0.99);
+        }
+
+        .podcast-banner-inner {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 28px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        html.dark .podcast-banner-inner {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        @media (min-width: 640px) {
+            .podcast-banner-inner {
+                flex-direction: row;
+                text-align: left;
+            }
+        }
+
+        /* --- INÍCIO DA ATUALIZAÇÃO DO PODCAST HUB (SISTEMA ORBITAL) --- */
+        .podcast-hub-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 5rem 0;
+            min-height: 520px;
+            /* Espaço vital para as 3 órbitas */
+            overflow: hidden;
+            /* Evita rolagem horizontal em telas muito estreitas */
+        }
+
+        /* O contêiner zero-zero que segura os planetas */
+        .orbit-system {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            z-index: 5;
+        }
+
+        /* Responsividade Escalar para Mobile */
+        @media (max-width: 640px) {
+            .orbit-system {
+                transform: scale(0.65);
+                /* Reduz o sistema todo sem quebrar a matemática */
+            }
+
+            .podcast-hub-wrapper {
+                min-height: 400px;
+                margin: 3rem 0;
+            }
+        }
+
+        /* O braço giratório invisível */
+        .orbit-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            animation: orbit var(--duration) linear infinite var(--direction, normal);
+        }
+
+        /* A palavra visível que contra-rotaciona para ficar em pé */
+        .orbit-word {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            animation: counter-orbit var(--duration) linear infinite var(--direction, normal);
+
+            /* Estilo da "Pílula" */
+            color: #475569;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(6px);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        html.dark .orbit-word {
+            color: rgba(16, 185, 129, 0.9);
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(51, 65, 85, 0.8);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Movimento Vetorial */
+        @keyframes orbit {
+            0% {
+                transform: rotate(var(--angle)) translateX(var(--radius));
+            }
+
+            100% {
+                transform: rotate(calc(var(--angle) + 360deg)) translateX(var(--radius));
+            }
+        }
+
+        @keyframes counter-orbit {
+            0% {
+                transform: translate(-50%, -50%) rotate(calc(-1 * var(--angle)));
+            }
+
+            100% {
+                transform: translate(-50%, -50%) rotate(calc(-1 * (var(--angle) + 360deg)));
+            }
+        }
+
+        /* Card Central */
+        .podcast-hub-main {
+            position: relative;
+            width: 165px;
+            height: 165px;
+            background: linear-gradient(135deg, #065f46 0%, #10b981 45%, #fbbf24 100%);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.5);
+            border: 6px solid #f8fafc;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        html.dark .podcast-hub-main {
+            border-color: #0f172a;
+            box-shadow: 0 20px 40px -10px rgba(5, 150, 105, 0.3);
+        }
+
+        .podcast-hub-main::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to bottom right,
+                    rgba(255, 255, 255, 0) 0%,
+                    rgba(255, 255, 255, 0) 40%,
+                    rgba(255, 255, 255, 0.4) 50%,
+                    rgba(255, 255, 255, 0) 60%,
+                    rgba(255, 255, 255, 0) 100%);
+            transform: rotate(25deg);
+            animation: shimmer 4s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-150%) rotate(25deg);
+            }
+
+            100% {
+                transform: translateX(150%) rotate(25deg);
+            }
+        }
+
+        .podcast-hub-main:hover {
+            transform: scale(1.1) rotate(3deg);
+        }
+
+        .podcast-hub-main i {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        .podcast-hub-main span {
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* --- FIM DA ATUALIZAÇÃO DO PODCAST HUB --- */
+    </style>
+
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2">
+    <link rel="icon" type="image/x-icon" href="./icons/favicon.ico?v=2">
+
+    <script>
+        if (localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+</head>
+
+<body>
+    <div id="app">
+
+        <div id="view-home" class="view active">
+            <div class="container-main">
+
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 id="logo-title"
+                            class="text-2xl md:text-3xl font-bold text-slate-800 dark:text-white cursor-pointer select-none">
+                            OlloApp <span class="text-emerald-500">Engineering Lab</span>
+                        </h1>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Entenda+</p>
+                    </div>
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema">
+                        <i id="theme-icon" class="fas fa-moon"></i>
+                    </button>
+                </div>
+
+                <div class="mb-8">
+                    <p class="text-slate-600 dark:text-slate-300 text-base md:text-lg leading-relaxed">
+                        Você já parou para pensar como a tecnologia ao seu redor realmente funciona?
+                    </p>
+                </div>
+
+                <div class="cards-grid">
+                    <div class="subject-card" onclick="window.location.href='eletronica.html'">
+                        <div class="text-4xl md:text-5xl mb-4">🔲</div>
+                        <h3 class="font-bold text-slate-800 dark:text-white text-xl md:text-xl">Eletrônica Digital</h3>
+                        <p class="text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+                            Como seu celular entende letras e números?
+                        </p>
+                        <div class="mt-4 pt-2">
+                            <span class="text-emerald-500 font-medium text-sm md:text-base">explorar →</span>
+                        </div>
+                    </div>
+
+                    <div class="subject-card" onclick="window.location.href='circuitos.html'">
+                        <div class="text-4xl md:text-5xl mb-4">⚡</div>
+                        <h3 class="font-bold text-slate-800 dark:text-white text-xl md:text-xl">Circuitos Elétricos</h3>
+                        <p class="text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+                            Por que o carregador esquenta?
+                        </p>
+                        <div class="mt-4 pt-2">
+                            <span class="text-emerald-500 font-medium text-sm md:text-base">explorar →</span>
+                        </div>
+                    </div>
+
+                    <div class="subject-card" onclick="window.location.href='redes.html'">
+                        <div class="text-4xl md:text-5xl mb-4">🌐</div>
+                        <h3 class="font-bold text-slate-800 dark:text-white text-xl md:text-xl">Redes de Computadores
+                        </h3>
+                        <p class="text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+                            Como o Wi-Fi chega no seu celular?
+                        </p>
+                        <div class="mt-4 pt-2">
+                            <span class="text-emerald-500 font-medium text-sm md:text-base">explorar →</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="podcast-hub-wrapper">
+
+                    <div class="orbit-system">
+                        <div class="orbit-item" style="--angle: 0deg; --radius: 130px; --duration: 20s;">
+                            <div class="orbit-word">Inovação</div>
+                        </div>
+                        <div class="orbit-item" style="--angle: 90deg; --radius: 130px; --duration: 20s;">
+                            <div class="orbit-word">Tecnologia</div>
+                        </div>
+                        <div class="orbit-item" style="--angle: 180deg; --radius: 130px; --duration: 20s;">
+                            <div class="orbit-word">Lógica</div>
+                        </div>
+                        <div class="orbit-item" style="--angle: 270deg; --radius: 130px; --duration: 20s;">
+                            <div class="orbit-word">Despertar</div>
+                        </div>
+
+                        <div class="orbit-item"
+                            style="--angle: 0deg; --radius: 190px; --duration: 30s; --direction: reverse;">
+                            <div class="orbit-word">Wi-Fi</div>
+                        </div>
+                        <div class="orbit-item"
+                            style="--angle: 72deg; --radius: 190px; --duration: 30s; --direction: reverse;">
+                            <div class="orbit-word">Bits</div>
+                        </div>
+                        <div class="orbit-item"
+                            style="--angle: 144deg; --radius: 190px; --duration: 30s; --direction: reverse;">
+                            <div class="orbit-word">Dados</div>
+                        </div>
+                        <div class="orbit-item"
+                            style="--angle: 216deg; --radius: 190px; --duration: 30s; --direction: reverse;">
+                            <div class="orbit-word">Nuvem</div>
+                        </div>
+                        <div class="orbit-item"
+                            style="--angle: 288deg; --radius: 190px; --duration: 30s; --direction: reverse;">
+                            <div class="orbit-word">IP</div>
+                        </div>
+
+                        <div class="orbit-item" style="--angle: 0deg; --radius: 250px; --duration: 40s;">
+                            <div class="orbit-word">Voltagem</div>
+                        </div>
+                        <div class="orbit-item" style="--angle: 60deg; --radius: 250px; --duration: 40s;">
+                            <div class="orbit-word">Binário</div>
+                        </div>
+                        <div class="orbit-item" style="--angle: 120deg; --radius: 250px; --duration: 40s;">
+                            <div class="orbit-word">Protocolo</div>
+                        </div>
+                        <div class="orbit-item" style="--angle: 180deg; --radius: 250px; --duration: 40s;">
+                            <div class="orbit-word">Potência</div>
+                        </div>
+                        <div class="orbit-item" style="--angle: 240deg; --radius: 250px; --duration: 40s;">
+                            <div class="orbit-word">Energia</div>
+                        </div>
+                        <div class="orbit-item" style="--angle: 300deg; --radius: 250px; --duration: 40s;">
+                            <div class="orbit-word">Código</div>
+                        </div>
+                    </div>
+
+                    <div class="podcast-hub-main" onclick="window.location.href='podcasts.html'">
+                        <i class="fas fa-microphone-lines"></i>
+                        <span>Podcasts</span>
+                    </div>
+                </div>
+
+                <div id="home-podcast-container" style="display: none;"></div>
+
+                <div class="separator">
+                    <span class="separator-line"></span>
+                    <i class="fas fa-star separator-icon"></i>
+                    <span class="separator-line"></span>
+                </div>
+                <div class="history-card" onclick="window.location.href='historia.html'">
+                    <div class="flex items-start gap-4">
+                        <div class="text-4xl">📜</div>
+                        <div class="flex-1">
+                            <div
+                                class="inline-flex items-center gap-2 bg-amber-200 dark:bg-amber-800/50 px-3 py-1 rounded-full text-xs font-semibold text-amber-800 dark:text-amber-300 mb-2">
+                                <i class="fas fa-hourglass-half"></i>
+                                <span>Você sabia?</span>
+                            </div>
+                            <h3 class="font-bold text-xl text-amber-800 dark:text-amber-300 mb-2">
+                                A primeira mensagem da internet foi "LO"
+                            </h3>
+                            <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+                                Em 1969, a UCLA tentou enviar "LOGIN" para Stanford, mas o sistema caiu após as duas
+                                primeiras letras. Descubra mais histórias fascinantes sobre como a tecnologia que você
+                                usa hoje foi criada.
+                            </p>
+                            <div class="mt-4 flex items-center gap-2">
+                                <span class="btn-history">
+                                    <i class="fas fa-history"></i>
+                                    Explorar a História da Tecnologia
+                                    <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <button onclick="navigateTo('sobre')" class="btn-outline">
+                        <i class="fas fa-info-circle"></i>
+                        Sobre este projeto
+                    </button>
+                </div>
+
+                <footer class="app-footer">
+                    <p>OlloApp Engineering Lab • 2026</p>
+                    <p class="mt-1">🔒 Navegação segura • Sem coleta de dados pessoais</p>
+                </footer>
+            </div>
+        </div>
+
+        <div id="view-sobre" class="view">
+            <div class="container-main pt-8">
+                <button onclick="navigateTo('home')"
+                    class="flex items-center gap-2 text-slate-500 hover:text-slate-800 dark:hover:text-white mb-6 transition">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Voltar</span>
+                </button>
+
+                <div
+                    class="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 shadow-sm border border-slate-200 dark:border-slate-700">
+                    <div class="text-center mb-6">
+                        <div class="text-5xl mb-4">🔍</div>
+                        <h1 class="text-2xl md:text-3xl font-bold text-slate-800 dark:text-white">OlloApp Engineering
+                            Lab</h1>
+                        <p class="text-emerald-500 font-medium mt-1">Entenda+</p>
+                    </div>
+
+                    <div class="space-y-4 text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <p>
+                            <strong class="text-emerald-500">OlloApp Engineering Lab</strong> é um espaço para explorar
+                            e
+                            entender a tecnologia que faz parte do seu dia a dia. Sem jargões, sem complicação.
+                        </p>
+                        <p>Aqui você vai experimentar três áreas fundamentais:</p>
+                        <ul class="list-disc list-inside space-y-2 ml-2">
+                            <li><span class="text-violet-500">🔲 Eletrônica Digital</span> — bits, bytes e a linguagem
+                                dos computadores</li>
+                            <li><span class="text-orange-500">⚡ Circuitos Elétricos</span> — consumo de energia e
+                                potência elétrica</li>
+                            <li><span class="text-blue-500">🌐 Redes de Computadores</span> — Wi-Fi, segurança e o
+                                caminho dos dados</li>
+                        </ul>
+                        <p>
+                            Cada tema tem uma ferramenta interativa para você <strong>testar e descobrir</strong>.
+                            Depois, desafie seus conhecimentos no quiz.
+                        </p>
+                        <div
+                            class="mt-4 p-4 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-800">
+                            <div class="flex gap-3">
+                                <i class="fas fa-history text-amber-500 text-xl"></i>
+                                <div>
+                                    <p class="font-semibold text-amber-800 dark:text-amber-400">Novidade!</p>
+                                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                                        Conheça a <a href="historia.html" class="text-emerald-500 underline">História da
+                                            Tecnologia</a>
+                                        e descubra como tudo começou!
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="app-footer">
+                    <p>OlloApp Engineering Lab • 2026</p>
+                    <p class="mt-1">🔒 Navegação segura • Sem coleta de dados pessoais</p>
+                </footer>
+            </div>
+        </div>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="navigateTo('home')">
+                <i class="fas fa-home nav-icon"></i>
+                <span class="nav-label">Início</span>
+            </button>
+            <button class="nav-item" onclick="window.location.href='quiz.html'">
+                <i class="fas fa-question-circle nav-icon"></i>
+                <span class="nav-label">Quiz</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        function navigateTo(view) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById(`view-${view}`);
+            if (target) target.classList.add('active');
+            document.querySelectorAll('.nav-item').forEach((item, i) => {
+                item.classList.remove('active');
+                if (view === ['home', 'quiz'][i]) item.classList.add('active');
+            });
+            window.scrollTo(0, 0);
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('theme') === 'dark' ||
+                (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fas fa-sun';
+            }
+
+            // Easter egg: 5 cliques no logo → admin
+            let clicks = 0;
+            const logo = document.getElementById('logo-title');
+            if (logo) {
+                logo.addEventListener('click', () => {
+                    clicks++;
+                    if (clicks === 5) window.location.href = 'admin.html';
+                    setTimeout(() => { clicks = 0; }, 3000);
+                });
+            }
+        });
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js');
+        }
+    </script>
+
+    <script type="module" src="./js/tracker.js"></script>
+    <script src="js/podcasts-data.js"></script>
+
+</body>
+
+</html>
+
+
